@@ -3,6 +3,20 @@
 Este arquivo registra transações iniciadas sob EKOM 4.6. O histórico anterior
 permanece preservado em `docs/rfc/EKM-CHANGELOG.md`.
 
+## EKOM-CHG-0028 — Autoria do suporte INA228
+
+**Estado:** Aberta [`Open`]
+
+**Especificação relacionada:** `IOTSSC-INA228-SENSORS@0.1`
+
+**Estado da implementação:** Não iniciada [`Not Started`]
+
+O Arquiteto autorizou registrar [INA228-SENSORS.md](../specs/INA228-SENSORS.md)
+em `Draft`, com adapters de tensão e corrente para o INA228 de um canal.
+O exemplo combinado usa a MCB R1 e o módulo 5832 com shunt de 15 mΩ.
+A análise de implementabilidade e a qualificação do recorte permanecem
+pendentes.
+
 ## EKOM-CHG-0027 — Qualificação de engenharia do recorte AVANT
 
 **Estado:** Fechada [`Closed`]
