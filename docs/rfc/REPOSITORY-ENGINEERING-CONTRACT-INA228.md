@@ -2,7 +2,7 @@
 
 **Classe da fonte:** Normativa
 
-**Estado:** Proposto [`Proposed`]
+**Estado:** Aprovado [`Approved`]
 
 **Versão:** 0.1
 
@@ -12,9 +12,12 @@
 
 **Responsável técnico:** Marcelo Miranda, Arquiteto do IoTSmartSysCore
 
-**Aprovação:** Pendente
+**Aprovação:** Versão 0.1 aprovada em 08/12/2026 (America/Bahia).
 
-**Decisão humana:** Pendente para a versão 0.1 e seus precedentes e itens não aplicáveis
+**Decisão humana:** `INA228-ENG-DEC-001`, Marcelo Miranda, Arquiteto.
+Na sessão de qualificação, aprovou expressamente a versão 0.1 do recorte
+`INA228-SENSORS`, os precedentes da seção 11 e os itens não aplicáveis
+da seção 7. A proposta aprovada é a do commit `7c5e50a`.
 
 **Baseline técnica:** `c3a7048a572f548fabd5658d11620e9254a37aa3`
 
@@ -109,7 +112,7 @@ Aplicar os meios e permissões de INA228 0.1. A versão não exige novos
 artefatos automatizados de teste. Execução instrumentada e operações em
 hardware dependem de ordem própria.
 
-## 11. Precedentes propostos
+## 11. Precedentes oficiais
 
 | Tipo | Fonte | Regra exemplificada e alcance |
 |---|---|---|
@@ -120,8 +123,8 @@ hardware dependem de ordem própria.
 ## 12. Evolução e exceções
 
 Conter a extensão no padrão de integração existente. Submeter ao Arquiteto
-mudanças de fronteira, novas abstrações transversais ou desvios desta
-proposta. Uma exceção exige decisão humana com regra, motivo, alcance e
+mudanças de fronteira, novas abstrações transversais ou desvios deste
+contrato. Uma exceção exige decisão humana com regra, motivo, alcance e
 validade. Alteração material de contrato, escopo ou baseline exige nova
 avaliação proporcional antes da implementação.
 
@@ -142,7 +145,5 @@ histórico continua sujeito a disposição própria.
 
 ## 14. Aprovação e habilitação
 
-Aguardar aprovação explícita do Arquiteto para esta versão, incluindo a
-tabela de precedentes e a não aplicabilidade declarada na seção 7.
 A habilitação depende de avaliação válida do contrato aprovado e de
 decisão humana registrada no estado operacional.

@@ -23,6 +23,12 @@ e sua [avaliação](../reports/repository-readiness/2026-12-09T002743Z-0.1-ca759
 documentam a cobertura necessária ao recorte. A proposta aguarda aprovação
 do Arquiteto.
 
+Em `INA228-ENG-DEC-001`, o Arquiteto aprovou o contrato 0.1,
+seus precedentes e itens não aplicáveis. A
+[nova avaliação](../reports/repository-readiness/2026-12-09T002941Z-0.1-307caa09-0ec4-423a-b641-6d3a78728dee-repository-readiness.md)
+classificou `INA228-SENSORS` como `Ready` para o contrato aprovado.
+A habilitação do recorte **segue pendente** no estado operacional.
+
 ## EKOM-CHG-0027 — Qualificação de engenharia do recorte AVANT
 
 **Estado:** Fechada [`Closed`]

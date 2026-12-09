@@ -2,14 +2,14 @@
 
 **Classe da fonte:** Operacional
 
-**Estado:** Ready exclusivamente no escopo `AVIR-INTERPRETER`
+**Estado:** `AVIR-INTERPRETER` Ready e habilitado. `INA228-SENSORS` Ready, com habilitação pendente.
 
 **Repositório:** `iotsmartsys/IoTSmartSysCore`
 
-**Contrato e revisão:** [REPOSITORY-ENGINEERING-CONTRACT.md](REPOSITORY-ENGINEERING-CONTRACT.md),
+**Contrato e revisão AVANT:** [REPOSITORY-ENGINEERING-CONTRACT.md](REPOSITORY-ENGINEERING-CONTRACT.md),
 0.1, aprovado por Marcelo Miranda em `AVIR-ENG-DEC-001`
 
-**Avaliação vigente:** [avaliação AVANT 0.1](../reports/repository-readiness/2026-10-21T025824Z-0.1-1828a725-6b44-4573-8353-3df2fc27cf2f-repository-readiness.md)
+**Avaliação vigente AVANT:** [avaliação AVANT 0.1](../reports/repository-readiness/2026-10-21T025824Z-0.1-1828a725-6b44-4573-8353-3df2fc27cf2f-repository-readiness.md)
 
 **Decisão humana de habilitação:** `AVIR-ENG-DEC-002`, Marcelo Miranda,
 Arquiteto, confirmação nesta sessão registrada em 2026-10-21T03:03:35Z:
@@ -21,25 +21,26 @@ apresentada, sem estender a outros escopos."
 | Escopo e dependências materiais | Estado da avaliação | Bloqueadores ou limites | Decisão humana e alcance |
 |---|---|---|---|
 | `AVIR-INTERPRETER`: interpreter AVANT, constantes, enum, interfaces preservadas, documentação e build `esp32_dev`, conforme especificação 0.1 | Ready | Sem bloqueador técnico identificado | Habilitado por Marcelo Miranda em `AVIR-ENG-DEC-002`, somente neste alcance. |
-| INA228 0.1: dispositivo, adapters externos, dependência, build e exemplo MCB R1 | Not Ready | Sem contrato de engenharia aprovado para o recorte | Sem habilitação. [Avaliação INA228 0.1](../reports/repository-readiness/2026-12-09T001800Z-0.1-658d00f0-7c9c-4d15-b344-dbea233d1ba5-repository-readiness.md) |
+| `INA228-SENSORS`: dispositivo, adapters, dependências, builds e exemplo MCB R1 para INA228 0.1 | Ready | Contrato 0.1 aprovado em `INA228-ENG-DEC-001`. [Avaliação vigente](../reports/repository-readiness/2026-12-09T002941Z-0.1-307caa09-0ec4-423a-b641-6d3a78728dee-repository-readiness.md) | Habilitação pendente. |
 | Demais funcionalidades, platforms, environments e serviços | Não avaliados / não habilitados | Fora do contrato; não extrapolar o resultado AVANT | Nenhuma habilitação concedida. |
 
 Não se declara `Ready` global do IoTSmartSysCore. O resultado técnico do recorte
 não substitui sua habilitação humana nem a ordem explícita para implementar
 uma versão com análise funcional `Ready`.
 
-Contrato aprovado, avaliação válida e habilitação do recorte estão registrados.
+O contrato aprovado, a avaliação válida e a habilitação de AVANT estão registrados.
 As recusas anteriores por ausência de qualificação permanecem históricas; essa
 condição de entrada foi suprida sem dispensa e sem alterar a análise funcional.
 Esta entrega é documental e não inicia a implementação.
 
 ## Qualificação do recorte INA228
 
-A [proposta de contrato 0.1](REPOSITORY-ENGINEERING-CONTRACT-INA228.md) cobre o dispositivo,
-os adapters, as dependências, os builds e o exemplo MCB R1.
-A [avaliação da proposta](../reports/repository-readiness/2026-12-09T002743Z-0.1-ca759b2d-0d75-42e5-b994-ea9a752010e4-repository-readiness.md)
-registrou a cobertura documental e mantém `Not Ready` até a aprovação
-humana e a avaliação do contrato aprovado. A habilitação está pendente.
+O [contrato de engenharia 0.1](REPOSITORY-ENGINEERING-CONTRACT-INA228.md) foi aprovado
+em `INA228-ENG-DEC-001`. A
+[avaliação do contrato aprovado](../reports/repository-readiness/2026-12-09T002941Z-0.1-307caa09-0ec4-423a-b641-6d3a78728dee-repository-readiness.md)
+classificou o recorte como `Ready` na baseline
+`c3a7048a572f548fabd5658d11620e9254a37aa3`.
+A decisão de habilitação do Arquiteto está pendente.
 
 ## Validade e reavaliação do recorte AVANT
 
