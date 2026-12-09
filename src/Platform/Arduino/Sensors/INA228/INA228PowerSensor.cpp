@@ -21,9 +21,9 @@ namespace iotsmartsys::platform::arduino
     void INA228PowerSensor::setup()
     {
         _measurement = {};
-        _lastEvaluationMs = 0;
+        _lastAttemptMs = 0;
         _lastStateReadMs = 0;
-        _evaluated = false;
+        _hasAttemptedReading = false;
         _setupComplete = false;
 
         if (!configValid())
@@ -31,58 +31,59 @@ namespace iotsmartsys::platform::arduino
             iotsmartsys::core::Log::get().error(kLogTag, "Invalid power sensor configuration.");
             return;
         }
-        if (!setupDevice())
-        {
-            iotsmartsys::core::Log::get().error(kLogTag, "Shared device or shunt is unavailable.");
-            return;
-        }
-        _setupComplete = true;
+        _setupComplete = _device.setup();
     }
 
     void INA228PowerSensor::handle()
     {
         if (!_setupComplete)
-            return;
-
-        const std::uint32_t nowMs = nowMillis();
-        if (_evaluated && static_cast<std::uint32_t>(nowMs - _lastEvaluationMs) < _config.readingIntervalMs)
-            return;
-
-        _evaluated = true;
-        _lastEvaluationMs = nowMs;
-        _lastStateReadMs = nowMs;
-
-        if (!deviceAvailable())
         {
-            invalidate(iotsmartsys::core::PowerMeasurementStatus::NOT_READY);
             return;
         }
 
-        const float voltageV = readBusVoltage(_config.channel);
-        const float currentA = _config.polarity * readCurrentAmps(_config.channel);
-        if (!std::isfinite(voltageV) || !std::isfinite(currentA))
+        const std::uint32_t nowMs = millis();
+        if (_hasAttemptedReading &&
+            static_cast<std::uint32_t>(nowMs - _lastAttemptMs) < _config.readingIntervalMs)
         {
-            invalidate(iotsmartsys::core::PowerMeasurementStatus::NOT_READY);
             return;
         }
 
+        _hasAttemptedReading = true;
+        _lastAttemptMs = nowMs;
+
+        float voltageV = 0.0f;
+        float shuntV = 0.0f;
+        bool saturated = false;
+        auto result = _device.readBusVoltage(voltageV);
+        if (result == INA228Device::ReadResult::Complete)
+        {
+            result = _device.readShuntVoltage(shuntV, saturated);
+        }
+        if (result == INA228Device::ReadResult::Pending)
+        {
+            return;
+        }
+
+        const float currentA = _config.polarity * (shuntV / _config.shuntResistanceOhms);
+        if (result == INA228Device::ReadResult::Failed ||
+            !std::isfinite(voltageV) || !std::isfinite(currentA))
+        {
+            invalidate(iotsmartsys::core::PowerMeasurementStatus::NOT_READY);
+            iotsmartsys::core::Log::get().error(kLogTag, "INA228 power acquisition failed.");
+            return;
+        }
+
+        _lastStateReadMs = millis();
         const float magnitudeA = std::fabs(currentA);
-        if (voltageV < _config.minimumVoltageV || voltageV >= _config.maximumVoltageV ||
-            magnitudeA > _config.maximumAbsoluteCurrentA)
+        if (saturated || voltageV < _config.minimumVoltageV ||
+            voltageV >= _config.maximumVoltageV || magnitudeA > _config.maximumAbsoluteCurrentA)
         {
             invalidate(iotsmartsys::core::PowerMeasurementStatus::INPUT_INVALID);
             return;
         }
 
-        const double qualifiedCurrentA = magnitudeA < _config.deadbandA ? 0.0 : currentA;
-        const double powerW = std::fabs(static_cast<double>(voltageV) * qualifiedCurrentA);
-        if (!std::isfinite(powerW))
-        {
-            invalidate(iotsmartsys::core::PowerMeasurementStatus::INPUT_INVALID);
-            return;
-        }
-
-        _measurement.powerW = powerW;
+        const double qualifiedCurrentA = magnitudeA < _config.deadbandA ? 0.0 : magnitudeA;
+        _measurement.powerW = static_cast<double>(voltageV) * qualifiedCurrentA;
         _measurement.measurementStatus = iotsmartsys::core::PowerMeasurementStatus::ESTIMATED;
     }
 
@@ -96,13 +97,9 @@ namespace iotsmartsys::platform::arduino
         return _measurement;
     }
 
-    float INA228PowerSensor::readBusVoltage(std::uint8_t channel) { return _device.busVoltage(); }
-    float INA228PowerSensor::readCurrentAmps(std::uint8_t channel) { return _device.currentAmps(); }
-    std::uint32_t INA228PowerSensor::nowMillis() const { return millis(); }
-
     bool INA228PowerSensor::configValid() const
     {
-        if (_config.channel > 2 || _config.readingIntervalMs == 0 ||
+        if (_config.readingIntervalMs == 0 ||
             !std::isfinite(_config.shuntResistanceOhms) || _config.shuntResistanceOhms <= 0.0f ||
             (_config.polarity != 1.0f && _config.polarity != -1.0f) ||
             !std::isfinite(_config.deadbandA) || _config.deadbandA < 0.0f ||
@@ -111,10 +108,12 @@ namespace iotsmartsys::platform::arduino
             _config.minimumReportableA > _config.maximumAbsoluteCurrentA ||
             !std::isfinite(_config.minimumVoltageV) || _config.minimumVoltageV < 0.0f ||
             !std::isfinite(_config.maximumVoltageV) ||
-            _config.maximumVoltageV <= _config.minimumVoltageV || _config.maximumVoltageV > 26.0f)
+            _config.maximumVoltageV <= _config.minimumVoltageV || _config.maximumVoltageV > 85.0f)
+        {
             return false;
+        }
 
-        const float maximumMeasurableCurrentA = 0.1638f / _config.shuntResistanceOhms;
+        const float maximumMeasurableCurrentA = _device.shuntFullScaleV() / _config.shuntResistanceOhms;
         return std::isfinite(maximumMeasurableCurrentA) &&
                _config.maximumAbsoluteCurrentA <= maximumMeasurableCurrentA;
     }

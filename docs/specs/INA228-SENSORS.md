@@ -8,9 +8,11 @@
 
 **Estado normativo:** Rascunho [`Draft`]
 
-**Estado da implementação:** Não iniciada [`Not Started`] para o delta 0.2
+**Estado da implementação:** Implementada [`Implemented`] para o delta 0.2
 
-**Revisão de implementabilidade:** Pendente [`Pending Review`]
+**Revisão de implementabilidade:** Pronta [`Ready`], conforme [relatório 0.2](../reports/2026-12-09T172606Z-0.2-480107d8-2ca4-4c17-9135-df1e746125b2-implementability-analysis.md)
+
+**Registro da implementação:** [relatório 0.2](../reports/2026-12-09T173339Z-0.2-63895a67-e4fa-4a18-9f99-dc822dae0182-implementation-report.md)
 
 **Relação normativa:** Altera [`Amends`] `IOTSSC-INA228-SENSORS@0.1`
 para acrescentar o adapter de potência. Preserva os contratos de potência
@@ -190,8 +192,11 @@ de implementação.
   sensor presente na baseline `0b6320f` deve ser preservada.
 - A [análise de implementabilidade 0.1](../reports/2026-12-09T001800Z-0.1-f8482e44-64cc-4868-9084-07621fa69b30-implementability-analysis.md)
   e o [relatório da implementação 0.1](../reports/2026-12-09T003642Z-0.1-71e4ed89-269f-4426-9902-eded29567580-implementation-report.md)
-  são evidências da revisão anterior. O novo escopo requer análise própria.
+  são evidências da revisão anterior.
 - O [contrato de engenharia INA228 0.1](../rfc/REPOSITORY-ENGINEERING-CONTRACT-INA228.md)
   e a habilitação em `INA228-ENG-DEC-002` têm o alcance registrado no
   [Repository Readiness](../rfc/REPOSITORY-READINESS.md). A cobertura
-  do delta de potência e da baseline refatorada deve ser reavaliada.
+  do delta de potência e da baseline refatorada está no
+  [adendo aprovado](../rfc/REPOSITORY-ENGINEERING-CONTRACT-INA228-POWER.md),
+  no parecer de Repository Readiness 0.2 e na decisão de habilitação
+  `INA228-PWR-ENG-DEC-002`.

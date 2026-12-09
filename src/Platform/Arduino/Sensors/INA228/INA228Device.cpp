@@ -160,19 +160,4 @@ namespace iotsmartsys::platform::arduino
         }
         return result;
     }
-
-    float INA228Device::busVoltage() const
-    {
-        float voltageV = 0.0f;
-        const auto result = readBusVoltage(voltageV);
-        return result == ReadResult::Complete ? voltageV : 0.0f;
-    }
-
-    float INA228Device::currentAmps() const
-    {
-        float voltageV = 0.0f;
-        bool saturated = false;
-        const auto result = readShuntVoltage(voltageV, saturated);
-        return result == ReadResult::Complete ? voltageV / shuntFullScaleV() : 0.0f;
-    }
 }

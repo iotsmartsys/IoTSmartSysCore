@@ -9,7 +9,7 @@ permanece preservado em `docs/rfc/EKM-CHANGELOG.md`.
 
 **Especificação relacionada:** `IOTSSC-INA228-SENSORS@0.2`
 
-**Estado da implementação:** Não iniciada [`Not Started`] para o delta 0.2
+**Estado da implementação:** Implementada [`Implemented`] para o delta 0.2
 
 O Arquiteto confirmou o registro da versão 0.2 e o cálculo de potência
 `abs(V × I)`. A [especificação](../specs/INA228-SENSORS.md) acrescenta
@@ -27,7 +27,13 @@ do [adendo ao contrato](REPOSITORY-ENGINEERING-CONTRACT-INA228-POWER.md).
 O Arquiteto aprovou o adendo 0.1, seus precedentes e itens não aplicáveis
 em `INA228-PWR-ENG-DEC-001`. A
 [avaliação do adendo aprovado](../reports/repository-readiness/2026-12-09T172805Z-0.2-52f9812b-0f67-4f11-b316-8da1e347e88c-repository-readiness.md)
-classificou `INA228-POWER` como `Ready`. A habilitação está pendente.
+classificou `INA228-POWER` como `Ready`. O Arquiteto habilitou o recorte em
+`INA228-PWR-ENG-DEC-002` e ordenou implementar a versão 0.2.
+
+A [implementação 0.2](../reports/2026-12-09T173339Z-0.2-63895a67-e4fa-4a18-9f99-dc822dae0182-implementation-report.md)
+completou o adapter de potência na estrutura refatorada, com os dois
+builds canônicos aprovados. A entrega segue para Revisão. Execução
+instrumentada e bancada permanecem `Not Executed`.
 
 ## EKOM-CHG-0028 — Autoria do suporte INA228
 

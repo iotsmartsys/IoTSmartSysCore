@@ -4,7 +4,7 @@
 
 **Estado da fonte:** Vigente
 
-**Última atualização:** 09/12/2026 (análise e qualificação do adapter de potência INA228 0.2)
+**Última atualização:** 09/12/2026 (implementação e builds do adapter de potência INA228 0.2)
 
 ## 1. Governança
 
@@ -30,7 +30,7 @@
 | Governança EKOM 4.6 | `docs/rfc/EKOM-GUIDELINES.md` | Active | Vigente desde `EKOM-CHG-0001` |
 | Engenharia e qualificação AVANT | `docs/rfc/REPOSITORY-ENGINEERING-CONTRACT.md`; `docs/rfc/REPOSITORY-READINESS.md` | Contrato Approved 0.1; recorte Ready e habilitado | Não qualifica outros escopos; `EKOM-CHG-0027` |
 | Engenharia e qualificação INA228 | `docs/rfc/REPOSITORY-ENGINEERING-CONTRACT-INA228.md`; `docs/rfc/REPOSITORY-READINESS.md` | Contrato Approved 0.1 em `INA228-ENG-DEC-001` | Ready e habilitado em `INA228-ENG-DEC-002` |
-| Qualificação do delta de potência INA228 | `docs/rfc/REPOSITORY-ENGINEERING-CONTRACT-INA228-POWER.md`; `docs/rfc/REPOSITORY-READINESS.md` | Adendo Approved 0.1 em `INA228-PWR-ENG-DEC-001` | Ready; habilitação pendente |
+| Qualificação do delta de potência INA228 | `docs/rfc/REPOSITORY-ENGINEERING-CONTRACT-INA228-POWER.md`; `docs/rfc/REPOSITORY-READINESS.md` | Adendo Approved 0.1 em `INA228-PWR-ENG-DEC-001` | Ready e habilitado em `INA228-PWR-ENG-DEC-002` |
 | API pública e compatibilidade | `docs/specs/PUBLIC-API-COMPATIBILITY.md` | Active | Implemented |
 | Ciclo de vida do runtime | `docs/specs/CORE-RUNTIME-LIFECYCLE.md` | Active | Implemented |
 | Interpreter IR AVANT-LS963231305 | `docs/specs/AVANT-LS963231305-IR-COMMAND.md` | Active 0.1 — análise funcional Ready | Validated / Done por decisão do Arquiteto; validação em hardware declarada e integração à main ordenada (`EKOM-CHG-0026`, `EKOM-CHG-0027`) |
@@ -42,7 +42,7 @@
 | Leitura de corrente contínua fotovoltaica | `docs/specs/CURRENT-SENSING-CAPABILITY.md` | Active 0.6 — Ready | Validated; `Done` após integração à `main` (`EKM-CHG-0052`) |
 | Medição de tensão por Hardware Adapter | `docs/specs/VOLTAGE-SENSING-CAPABILITY.md` | Active 0.1 — Ready | Validated; `Done` após integração à `main`; `-1000.00` significa leitura ADC abaixo de `VoltageSensorConfig::adcMinimumMv` (`EKOM-CHG-0004`) |
 | Sensores de tensão e corrente INA3221 | `docs/specs/INA3221-SENSORS.md` | Active 0.2 — Ready | Validated; `Done` após validação do Arquiteto e integração à `main` (`EKOM-CHG-0021`) |
-| Sensores de tensão, corrente e potência INA228 | `docs/specs/INA228-SENSORS.md` | Draft 0.2 — análise funcional Ready | Potência Ready na avaliação de engenharia, com habilitação pendente (`EKOM-CHG-0029`); tensão e corrente implementadas na 0.1 (`EKOM-CHG-0028`) |
+| Sensores de tensão, corrente e potência INA228 | `docs/specs/INA228-SENSORS.md` | Draft 0.2 — análise funcional Ready | Potência Implemented; em Revisão (`EKOM-CHG-0029`); tensão e corrente implementadas na 0.1 (`EKOM-CHG-0028`) |
 | Potência e energia por sensor abstrato | `docs/specs/POWER-ENERGY-CAPABILITY.md` | Active 0.4 — Ready | Validated; `Done` após integração à `main` (`EKOM-CHG-0023`) |
 | Temperatura por NTC resistivo | `docs/specs/NTC-TEMPERATURE-SENSOR.md` | Active 0.1 — Ready | Validated; `Done` após integração à `main`; leitura inválida retorna `-1000.0f` (`EKOM-CHG-0007`) |
 | ADC1 por modelo de ESP32 | `docs/specs/ESP32-ADC1-SUPPORT.md` | Active 0.2 — análise Ready | Implemented / Done; encerrada e integrada à main por ordem do Arquiteto; limitação H2 preservada (`EKOM-CHG-0025`) |
