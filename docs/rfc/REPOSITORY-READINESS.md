@@ -22,6 +22,7 @@ apresentada, sem estender a outros escopos."
 |---|---|---|---|
 | `AVIR-INTERPRETER`: interpreter AVANT, constantes, enum, interfaces preservadas, documentação e build `esp32_dev`, conforme especificação 0.1 | Ready | Sem bloqueador técnico identificado | Habilitado por Marcelo Miranda em `AVIR-ENG-DEC-002`, somente neste alcance. |
 | `INA228-SENSORS`: dispositivo, adapters, dependências, builds e exemplo MCB R1 para INA228 0.1 | Ready | Contrato 0.1 aprovado em `INA228-ENG-DEC-001`. [Avaliação vigente](../reports/repository-readiness/2026-12-09T002941Z-0.1-307caa09-0ec4-423a-b641-6d3a78728dee-repository-readiness.md) | Habilitado em `INA228-ENG-DEC-002`. |
+| `INA228-POWER`: adapter e integração pública de potência da versão 0.2 | Not Ready | [Adendo proposto](REPOSITORY-ENGINEERING-CONTRACT-INA228-POWER.md) aguarda aprovação. [Avaliação](../reports/repository-readiness/2026-12-09T172606Z-0.2-057820fb-c70b-4a77-8ee9-6ffd6767540f-repository-readiness.md) | Habilitação pendente. |
 | Demais funcionalidades, platforms, environments e serviços | Não avaliados / não habilitados | Fora do contrato; não extrapolar o resultado AVANT | Nenhuma habilitação concedida. |
 
 Não se declara `Ready` global do IoTSmartSysCore. O resultado técnico do recorte

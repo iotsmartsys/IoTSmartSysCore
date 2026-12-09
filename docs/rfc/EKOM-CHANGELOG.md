@@ -18,6 +18,12 @@ integração de energia da capability existente. A refatoração da baseline
 `0b6320f` é preservada. A análise funcional e a avaliação de cobertura
 do novo recorte permanecem pendentes.
 
+A [análise funcional 0.2](../reports/2026-12-09T172606Z-0.2-480107d8-2ca4-4c17-9135-df1e746125b2-implementability-analysis.md)
+classificou a versão como `Ready`. A
+[avaliação de Repository Readiness](../reports/repository-readiness/2026-12-09T172606Z-0.2-057820fb-c70b-4a77-8ee9-6ffd6767540f-repository-readiness.md)
+registrou `Not Ready` para o delta de potência, que aguarda aprovação
+do [adendo ao contrato](REPOSITORY-ENGINEERING-CONTRACT-INA228-POWER.md).
+
 ## EKOM-CHG-0028 — Autoria do suporte INA228
 
 **Estado:** Aberta [`Open`]
