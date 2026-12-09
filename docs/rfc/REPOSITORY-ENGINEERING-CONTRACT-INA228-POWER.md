@@ -2,7 +2,7 @@
 
 **Classe da fonte:** Normativa
 
-**Estado:** Proposto [`Proposed`]
+**Estado:** Aprovado [`Approved`]
 
 **Versão:** 0.1
 
@@ -12,7 +12,11 @@
 
 **Responsável técnico:** Marcelo Miranda, Arquiteto do IoTSmartSysCore
 
-**Aprovação:** Pendente
+**Aprovação:** Versão 0.1 aprovada em 09/12/2026 (America/Bahia).
+
+**Decisão humana:** `INA228-PWR-ENG-DEC-001`, Marcelo Miranda, Arquiteto,
+aprovou nesta sessão o adendo do commit `f3e8b40` para `INA228-POWER`,
+incluindo precedentes e itens não aplicáveis.
 
 **Baseline técnica:** `0b6320f3f34364fec652976e98dda30555354474`
 
@@ -37,6 +41,5 @@ rege o delta de potência, e a
 
 ## 3. Aprovação e habilitação
 
-Submeter o adendo, seus precedentes e os itens não aplicáveis ao Arquiteto.
-Após a aprovação, vincular a avaliação do escopo à revisão aprovada e
-registrar a decisão de habilitação no estado operacional.
+Vincular a avaliação do escopo a esta revisão aprovada. Registrar a decisão
+de habilitação do Arquiteto no estado operacional.

@@ -24,6 +24,11 @@ classificou a versão como `Ready`. A
 registrou `Not Ready` para o delta de potência, que aguarda aprovação
 do [adendo ao contrato](REPOSITORY-ENGINEERING-CONTRACT-INA228-POWER.md).
 
+O Arquiteto aprovou o adendo 0.1, seus precedentes e itens não aplicáveis
+em `INA228-PWR-ENG-DEC-001`. A
+[avaliação do adendo aprovado](../reports/repository-readiness/2026-12-09T172805Z-0.2-52f9812b-0f67-4f11-b316-8da1e347e88c-repository-readiness.md)
+classificou `INA228-POWER` como `Ready`. A habilitação está pendente.
+
 ## EKOM-CHG-0028 — Autoria do suporte INA228
 
 **Estado:** Aberta [`Open`]
