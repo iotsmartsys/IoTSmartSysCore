@@ -1,4 +1,4 @@
-#include "Platform/Arduino/Sensors/ACS712C30ACurrentSensor.h"
+#include "ACS712C30ACurrentSensor.h"
 
 #include <Arduino.h>
 #include <cmath>

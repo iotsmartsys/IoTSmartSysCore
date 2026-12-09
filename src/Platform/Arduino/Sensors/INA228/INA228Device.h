@@ -56,6 +56,9 @@ namespace iotsmartsys::platform::arduino
         bool setup();
         float shuntFullScaleV() const;
 
+        float busVoltage() const;
+        float currentAmps() const;
+
     private:
         friend class INA228VoltageSensor;
         friend class INA228CurrentSensor;

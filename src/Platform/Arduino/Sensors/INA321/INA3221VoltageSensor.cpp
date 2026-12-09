@@ -1,4 +1,4 @@
-#include "Platform/Arduino/Sensors/INA228VoltageSensor.h"
+#include "INA3221VoltageSensor.h"
 
 #include <Arduino.h>
 #include <cmath>
@@ -9,7 +9,7 @@ namespace iotsmartsys::platform::arduino
 {
     namespace
     {
-        constexpr const char *kLogTag = "INA228_VOLTAGE";
+        constexpr const char *kLogTag = "INA3221_VOLTAGE";
 
         bool elapsed(std::uint32_t now, std::uint32_t since, std::uint32_t interval)
         {
@@ -17,55 +17,52 @@ namespace iotsmartsys::platform::arduino
         }
     }
 
-    INA228VoltageSensor::INA228VoltageSensor(
-        INA228Device &device, const INA228VoltageSensorConfig &config)
+    INA3221VoltageSensor::INA3221VoltageSensor(
+        INA3221Device &device, const INA3221VoltageSensorConfig &config)
         : _device(device), _config(config)
     {
     }
 
-    void INA228VoltageSensor::setup()
+    void INA3221VoltageSensor::setup()
     {
-        _measurement = {};
+        _measurement.voltageV.reset();
+        _measurement.measurementStatus = iotsmartsys::core::VoltageMeasurementStatus::NOT_READY;
         _lastStateReadMs = 0;
-        _lastAttemptMs = 0;
-        _hasAttemptedReading = false;
+        _lastMeasurementCompletedMs = 0;
+        _hasCompletedMeasurement = false;
         _setupComplete = false;
 
         if (!configValid())
         {
-            core::Log::get().error(kLogTag, "Invalid INA228 voltage sensor configuration.");
+            iotsmartsys::core::Log::get().error(kLogTag, "Invalid voltage sensor configuration.");
             return;
         }
         _setupComplete = _device.setup();
+        if (!_setupComplete)
+        {
+            iotsmartsys::core::Log::get().error(kLogTag, "Shared device is unavailable.");
+        }
     }
 
-    void INA228VoltageSensor::handle()
+    void INA3221VoltageSensor::handle()
     {
-        if (!_setupComplete)
+        if (!_setupComplete || !_device.available())
         {
             return;
         }
 
         const std::uint32_t nowMs = millis();
-        if (_hasAttemptedReading &&
-            !elapsed(nowMs, _lastAttemptMs, _config.readingIntervalMs))
+        if (_hasCompletedMeasurement &&
+            !elapsed(nowMs, _lastMeasurementCompletedMs, _config.readingIntervalMs))
         {
             return;
         }
 
-        _lastAttemptMs = nowMs;
-        _hasAttemptedReading = true;
-        float voltageV = 0.0f;
-        const auto result = _device.readBusVoltage(voltageV);
-        if (result == INA228Device::ReadResult::Pending)
+        const float voltageV = _device.busVoltage(_config.channel);
+        if (!std::isfinite(voltageV))
         {
-            return;
-        }
-
-        if (result == INA228Device::ReadResult::Failed || !std::isfinite(voltageV))
-        {
-            _measurement = {};
-            core::Log::get().error(kLogTag, "INA228 voltage acquisition failed.");
+            _measurement.voltageV.reset();
+            _measurement.measurementStatus = iotsmartsys::core::VoltageMeasurementStatus::NOT_READY;
             return;
         }
 
@@ -85,25 +82,27 @@ namespace iotsmartsys::platform::arduino
             _measurement.measurementStatus = iotsmartsys::core::VoltageMeasurementStatus::VALID;
         }
 
-        _lastStateReadMs = millis();
+        _lastStateReadMs = nowMs;
+        _lastMeasurementCompletedMs = nowMs;
+        _hasCompletedMeasurement = true;
     }
 
-    long INA228VoltageSensor::lastStateReadMillis() const
+    long INA3221VoltageSensor::lastStateReadMillis() const
     {
         return static_cast<long>(_lastStateReadMs);
     }
 
-    const iotsmartsys::core::VoltageMeasurement &INA228VoltageSensor::voltageMeasurement() const
+    const iotsmartsys::core::VoltageMeasurement &INA3221VoltageSensor::voltageMeasurement() const
     {
         return _measurement;
     }
 
-    bool INA228VoltageSensor::configValid() const
+    bool INA3221VoltageSensor::configValid() const
     {
-        return _config.readingIntervalMs > 0 &&
+        return _config.channel <= 2 && _config.readingIntervalMs > 0 &&
                std::isfinite(_config.minimumVoltageV) && _config.minimumVoltageV >= 0.0f &&
                std::isfinite(_config.maximumVoltageV) &&
                _config.maximumVoltageV > _config.minimumVoltageV &&
-               _config.maximumVoltageV <= 85.0f;
+               _config.maximumVoltageV <= 26.0f;
     }
 }

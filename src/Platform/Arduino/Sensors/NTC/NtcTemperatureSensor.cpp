@@ -1,4 +1,4 @@
-#include "Platform/Arduino/Sensors/NtcTemperatureSensor.h"
+#include "NtcTemperatureSensor.h"
 
 #include <Arduino.h>
 #include <cmath>

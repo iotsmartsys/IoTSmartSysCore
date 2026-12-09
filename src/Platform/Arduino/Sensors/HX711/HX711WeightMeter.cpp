@@ -1,5 +1,5 @@
 #include <math.h>
-#include "Platform/Arduino/Sensors/HX711WeightMeter.h"
+#include "HX711WeightMeter.h"
 
 namespace iotsmartsys::platform::arduino
 {

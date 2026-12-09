@@ -3,7 +3,7 @@
 #include <cstdint>
 
 #include "Contracts/Sensors/IVoltageSensor.h"
-#include "Platform/Arduino/Sensors/INA228Device.h"
+#include "INA228Device.h"
 
 namespace iotsmartsys::platform::arduino
 {

@@ -1,4 +1,4 @@
-#include "Platform/Arduino/Sensors/ResistiveDividerVoltageSensor.h"
+#include "ResistiveDividerVoltageSensor.h"
 
 #include <Arduino.h>
 #include <cmath>

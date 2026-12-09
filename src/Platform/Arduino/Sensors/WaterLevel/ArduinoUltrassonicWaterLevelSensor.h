@@ -2,7 +2,7 @@
 #include <Arduino.h>
 #include "Contracts/Sensors/IWaterLevelSensor.h"
 #include "Contracts/Sensors/WaterLevelRecipentType.h"
-#include "SensorUltrassonicHCSR04.h"
+#include "Platform/Arduino/Sensors/HC-SR04/SensorUltrassonicHCSR04.h"
 
 namespace iotsmartsys::platform::arduino
 {

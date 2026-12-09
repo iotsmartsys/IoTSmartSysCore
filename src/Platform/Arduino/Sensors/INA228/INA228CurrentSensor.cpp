@@ -1,4 +1,4 @@
-#include "Platform/Arduino/Sensors/INA228CurrentSensor.h"
+#include "INA228CurrentSensor.h"
 
 #include <Arduino.h>
 #include <cmath>

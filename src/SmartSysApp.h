@@ -22,12 +22,12 @@
 // -----------------------------------------------------------------------------
 #include "Platform/Arduino/Factories/ArduinoHardwareAdapterFactory.h"
 #if IOTSMARTSYS_SENSORS_ENABLED
-#include "Platform/Arduino/Sensors/INA228CurrentSensor.h"
-#include "Platform/Arduino/Sensors/INA228VoltageSensor.h"
-#include "Platform/Arduino/Sensors/INA3221CurrentSensor.h"
-#include "Platform/Arduino/Sensors/INA3221Device.h"
-#include "Platform/Arduino/Sensors/INA3221PowerSensor.h"
-#include "Platform/Arduino/Sensors/INA3221VoltageSensor.h"
+#include "Platform/Arduino/Sensors/INA228/INA228CurrentSensor.h"
+#include "Platform/Arduino/Sensors/INA228/INA228VoltageSensor.h"
+#include "Platform/Arduino/Sensors/INA321/INA3221CurrentSensor.h"
+#include "Platform/Arduino/Sensors/INA321/INA3221Device.h"
+#include "Platform/Arduino/Sensors/INA321/INA3221PowerSensor.h"
+#include "Platform/Arduino/Sensors/INA321/INA3221VoltageSensor.h"
 #endif
 
 // MQTT client implementation (required before declaring mqttClient)

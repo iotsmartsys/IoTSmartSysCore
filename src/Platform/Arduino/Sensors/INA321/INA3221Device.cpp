@@ -1,4 +1,4 @@
-#include "Platform/Arduino/Sensors/INA3221Device.h"
+#include "INA3221Device.h"
 
 #include <cmath>
 

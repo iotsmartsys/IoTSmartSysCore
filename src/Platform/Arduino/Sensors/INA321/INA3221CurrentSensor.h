@@ -4,7 +4,7 @@
 #include <optional>
 
 #include "Contracts/Sensors/ICurrentSensor.h"
-#include "Platform/Arduino/Sensors/INA3221Device.h"
+#include "INA3221Device.h"
 
 namespace iotsmartsys::platform::arduino
 {

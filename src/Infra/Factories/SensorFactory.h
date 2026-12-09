@@ -5,13 +5,13 @@
 #include "Contracts/Logging/ILogger.h"
 
 #if IOTSMARTSYS_SENSORS_ENABLED
-#include "Platform/Arduino/Sensors/DHTSensor.h"
-#include "Platform/Arduino/Sensors/NtcTemperatureSensor.h"
-#include "Platform/Arduino/Sensors/SensorUltrassonicHCSR04.h"
+#include "Platform/Arduino/Sensors/DHT/DHTSensor.h"
+#include "Platform/Arduino/Sensors/NTC/NtcTemperatureSensor.h"
+#include "Platform/Arduino/Sensors/HC-SR04/SensorUltrassonicHCSR04.h"
 #endif
 
 #if defined(IR_REMOTE_ESP8266_ENABLED) && IR_REMOTE_ESP8266_ENABLED == 1
-#include "Platform/Arduino/Sensors/ArduinoIRCommandSensor.h"
+#include "Platform/Arduino/Sensors/IR/ArduinoIRCommandSensor.h"
 #endif
 
 namespace iotsmartsys::infra::factories

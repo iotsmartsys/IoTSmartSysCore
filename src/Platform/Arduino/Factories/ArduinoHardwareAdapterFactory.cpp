@@ -4,11 +4,11 @@
 #include "Platform/Arduino/Factories/ArduinoHardwareAdapterFactory.h"
 #include "Platform/Arduino/Adapters/OutputHardwareAdapter.h"
 #include "Platform/Arduino/Adapters/InputHardwareAdapter.h"
-#include "Platform/Arduino/Sensors/ACS712C30ACurrentSensor.h"
-#include "Platform/Arduino/Sensors/ResistiveDividerVoltageSensor.h"
+#include "Platform/Arduino/Sensors/ACS712/ACS712C30ACurrentSensor.h"
+#include "Platform/Arduino/Sensors/RDV/ResistiveDividerVoltageSensor.h"
 #include "Config/BuildConfig.h"
 #if IOTSMARTSYS_SENSORS_ENABLED
-#include "Platform/Arduino/Sensors/ArduinoUltrassonicWaterLevelSensor.h"
+#include "Platform/Arduino/Sensors/WaterLevel/ArduinoUltrassonicWaterLevelSensor.h"
 #endif
 
 namespace iotsmartsys::platform::arduino

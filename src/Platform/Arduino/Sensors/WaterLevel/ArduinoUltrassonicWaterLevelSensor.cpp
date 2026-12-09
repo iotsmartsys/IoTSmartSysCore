@@ -1,5 +1,5 @@
 #include "ArduinoUltrassonicWaterLevelSensor.h"
-#include "SensorModel.h"
+#include "Platform/Arduino/Sensors/SensorModel.h"
 #include <cmath>
 
 namespace iotsmartsys::platform::arduino

@@ -1,4 +1,4 @@
-#include "Platform/Arduino/Sensors/INA3221PowerSensor.h"
+#include "INA228PowerSensor.h"
 
 #include <Arduino.h>
 #include <cmath>
@@ -9,16 +9,16 @@ namespace iotsmartsys::platform::arduino
 {
     namespace
     {
-        constexpr const char *kLogTag = "INA3221_POWER";
+        constexpr const char *kLogTag = "INA228_POWER";
     }
 
-    INA3221PowerSensor::INA3221PowerSensor(
-        INA3221Device &device, const INA3221PowerSensorConfig &config)
+    INA228PowerSensor::INA228PowerSensor(
+        INA228Device &device, const INA228PowerSensorConfig &config)
         : _device(device), _config(config)
     {
     }
 
-    void INA3221PowerSensor::setup()
+    void INA228PowerSensor::setup()
     {
         _measurement = {};
         _lastEvaluationMs = 0;
@@ -39,7 +39,7 @@ namespace iotsmartsys::platform::arduino
         _setupComplete = true;
     }
 
-    void INA3221PowerSensor::handle()
+    void INA228PowerSensor::handle()
     {
         if (!_setupComplete)
             return;
@@ -86,28 +86,21 @@ namespace iotsmartsys::platform::arduino
         _measurement.measurementStatus = iotsmartsys::core::PowerMeasurementStatus::ESTIMATED;
     }
 
-    long INA3221PowerSensor::lastStateReadMillis() const
+    long INA228PowerSensor::lastStateReadMillis() const
     {
         return static_cast<long>(_lastStateReadMs);
     }
 
-    const iotsmartsys::core::PowerMeasurement &INA3221PowerSensor::powerMeasurement() const
+    const iotsmartsys::core::PowerMeasurement &INA228PowerSensor::powerMeasurement() const
     {
         return _measurement;
     }
 
-    bool INA3221PowerSensor::setupDevice()
-    {
-        return _device.setup() &&
-               _device.configureShuntResistance(_config.channel, _config.shuntResistanceOhms);
-    }
+    float INA228PowerSensor::readBusVoltage(std::uint8_t channel) { return _device.busVoltage(); }
+    float INA228PowerSensor::readCurrentAmps(std::uint8_t channel) { return _device.currentAmps(); }
+    std::uint32_t INA228PowerSensor::nowMillis() const { return millis(); }
 
-    bool INA3221PowerSensor::deviceAvailable() const { return _device.available(); }
-    float INA3221PowerSensor::readBusVoltage(std::uint8_t channel) { return _device.busVoltage(channel); }
-    float INA3221PowerSensor::readCurrentAmps(std::uint8_t channel) { return _device.currentAmps(channel); }
-    std::uint32_t INA3221PowerSensor::nowMillis() const { return millis(); }
-
-    bool INA3221PowerSensor::configValid() const
+    bool INA228PowerSensor::configValid() const
     {
         if (_config.channel > 2 || _config.readingIntervalMs == 0 ||
             !std::isfinite(_config.shuntResistanceOhms) || _config.shuntResistanceOhms <= 0.0f ||
@@ -126,7 +119,7 @@ namespace iotsmartsys::platform::arduino
                _config.maximumAbsoluteCurrentA <= maximumMeasurableCurrentA;
     }
 
-    void INA3221PowerSensor::invalidate(iotsmartsys::core::PowerMeasurementStatus status)
+    void INA228PowerSensor::invalidate(iotsmartsys::core::PowerMeasurementStatus status)
     {
         _measurement.powerW.reset();
         _measurement.measurementStatus = status;

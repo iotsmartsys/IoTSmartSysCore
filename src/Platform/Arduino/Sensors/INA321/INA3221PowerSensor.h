@@ -3,7 +3,7 @@
 #include <cstdint>
 
 #include "Contracts/Sensors/IPowerSensor.h"
-#include "Platform/Arduino/Sensors/INA3221Device.h"
+#include "INA3221Device.h"
 
 namespace iotsmartsys::platform::arduino
 {

@@ -1,12 +1,12 @@
 #include "Infra/Factories/SensorFactory.h"
 
 #if IOTSMARTSYS_SENSORS_ENABLED
-#include "Platform/Arduino/Sensors/DS18B20TemperatureSensor.h"
-#include "Platform/Arduino/Sensors/NtcTemperatureSensor.h"
-#include "Platform/Arduino/Sensors/Bh1750LuminositySensor.h"
-#include "Platform/Arduino/Sensors/ArduinoUltrassonicWaterLevelSensor.h"
-#include "Platform/Arduino/Sensors/ArduinoGlpSensor.h"
-#include "Platform/Arduino/Sensors/HX711WeightMeter.h"
+#include "Platform/Arduino/Sensors/DS18B20/DS18B20TemperatureSensor.h"
+#include "Platform/Arduino/Sensors/NTC/NtcTemperatureSensor.h"
+#include "Platform/Arduino/Sensors/BH1750/Bh1750LuminositySensor.h"
+#include "Platform/Arduino/Sensors/WaterLevel/ArduinoUltrassonicWaterLevelSensor.h"
+#include "Platform/Arduino/Sensors/GLP/ArduinoGlpSensor.h"
+#include "Platform/Arduino/Sensors/HX711/HX711WeightMeter.h"
 #endif
 #include <memory>
 
