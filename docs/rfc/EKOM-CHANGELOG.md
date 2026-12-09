@@ -9,7 +9,7 @@ permanece preservado em `docs/rfc/EKM-CHANGELOG.md`.
 
 **Especificação relacionada:** `IOTSSC-INA228-SENSORS@0.1`
 
-**Estado da implementação:** Não iniciada [`Not Started`]
+**Estado da implementação:** Implementada [`Implemented`]
 
 O Arquiteto autorizou registrar [INA228-SENSORS.md](../specs/INA228-SENSORS.md)
 em `Draft`, com adapters de tensão e corrente para o INA228 de um canal.
@@ -27,7 +27,14 @@ Em `INA228-ENG-DEC-001`, o Arquiteto aprovou o contrato 0.1,
 seus precedentes e itens não aplicáveis. A
 [nova avaliação](../reports/repository-readiness/2026-12-09T002941Z-0.1-307caa09-0ec4-423a-b641-6d3a78728dee-repository-readiness.md)
 classificou `INA228-SENSORS` como `Ready` para o contrato aprovado.
-A habilitação do recorte **segue pendente** no estado operacional.
+O Arquiteto habilitou o recorte em `INA228-ENG-DEC-002` e ordenou a
+implementação de `IOTSSC-INA228-SENSORS@0.1`.
+
+A [implementação 0.1](../reports/2026-12-09T003642Z-0.1-71e4ed89-269f-4426-9902-eded29567580-implementation-report.md) entrega
+os adapters INA228, as dependências e o exemplo MCB R1. Os builds de
+`esp32_dev` e `example_ina228_voltage_current_mcb_r1` passaram.
+A entrega segue para Revisão. Execução instrumentada e bancada
+permanecem `Not Executed`.
 
 ## EKOM-CHG-0027 — Qualificação de engenharia do recorte AVANT
 

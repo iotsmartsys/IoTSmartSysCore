@@ -8,9 +8,11 @@
 
 **Estado normativo:** Rascunho [`Draft`]
 
-**Estado da implementação:** Não iniciada [`Not Started`]
+**Estado da implementação:** Implementada [`Implemented`]
 
-**Revisão de implementabilidade:** Pendente [`Pending Review`]
+**Revisão de implementabilidade:** Pronta [`Ready`], conforme [relatório 0.1](../reports/2026-12-09T001800Z-0.1-f8482e44-64cc-4868-9084-07621fa69b30-implementability-analysis.md)
+
+**Registro da implementação:** [relatório da versão 0.1](../reports/2026-12-09T003642Z-0.1-71e4ed89-269f-4426-9902-eded29567580-implementation-report.md)
 
 **Relação normativa:** Nova [`New`]
 
@@ -148,7 +150,7 @@ de implementação.
   configuração verificada e semântica de erros e saturação com a biblioteca.
 - O Arquiteto confirmou o exemplo MCB R1, o módulo de referência e o perfil
   inicial de bancada, e autorizou registrar esta versão.
-- O [contrato de engenharia 0.1](../rfc/REPOSITORY-ENGINEERING-CONTRACT.md)
-  e o [Repository Readiness](../rfc/REPOSITORY-READINESS.md) vigentes
-  abrangem somente AVANT. O recorte INA228 ainda requer contrato aprovado
-  aplicável, avaliação válida e habilitação antes da implementação.
+- O [contrato de engenharia INA228 0.1](../rfc/REPOSITORY-ENGINEERING-CONTRACT-INA228.md)
+  foi aprovado em `INA228-ENG-DEC-001`. O
+  [Repository Readiness](../rfc/REPOSITORY-READINESS.md) registra o recorte
+  `Ready` e a habilitação em `INA228-ENG-DEC-002`.

@@ -4,6 +4,7 @@
      defined(IOTSMARTSYS_EXAMPLE_ENVIRONMENT_NTC) + \
      defined(IOTSMARTSYS_EXAMPLE_SCREEN_CONSOLE) + defined(IOTSMARTSYS_EXAMPLE_CURRENT_SENSOR) + \
      defined(IOTSMARTSYS_EXAMPLE_VOLTAGE_SENSOR) + defined(IOTSMARTSYS_EXAMPLE_POWER_ENERGY) + \
+     defined(IOTSMARTSYS_EXAMPLE_INA228_VOLTAGE_CURRENT) + \
      defined(IOTSMARTSYS_EXAMPLE_INA3221_VOLTAGE_CURRENT) + defined(IOTSMARTSYS_EXAMPLE_FAN) + \
      defined(IOTSMARTSYS_EXAMPLE_MCB01_SOLAR_CONTROLLER)) != 1
 #error "Example environment must select exactly one IOTSMARTSYS_EXAMPLE_* application"
@@ -23,6 +24,8 @@
 #include "../examples/executable/voltage_sensor/example.hpp"
 #elif defined(IOTSMARTSYS_EXAMPLE_POWER_ENERGY)
 #include "../examples/executable/power_energy/example.hpp"
+#elif defined(IOTSMARTSYS_EXAMPLE_INA228_VOLTAGE_CURRENT)
+#include "../examples/executable/ina228_voltage_current/example.hpp"
 #elif defined(IOTSMARTSYS_EXAMPLE_INA3221_VOLTAGE_CURRENT)
 #include "../examples/executable/ina3221_voltage_current/example.hpp"
 #elif defined(IOTSMARTSYS_EXAMPLE_FAN)

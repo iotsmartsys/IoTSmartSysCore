@@ -64,6 +64,10 @@
             "version": "^1.15.1"
         },
         {
+            "name": "adafruit/Adafruit INA228 Library",
+            "version": "^3.0.0"
+        },
+        {
             "name": "adafruit/Adafruit INA3221 Library",
             "version": "^1.0.1"
         }

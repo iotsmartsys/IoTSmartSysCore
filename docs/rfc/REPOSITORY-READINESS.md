@@ -2,7 +2,7 @@
 
 **Classe da fonte:** Operacional
 
-**Estado:** `AVIR-INTERPRETER` Ready e habilitado. `INA228-SENSORS` Ready, com habilitação pendente.
+**Estado:** `AVIR-INTERPRETER` Ready e habilitado. `INA228-SENSORS` Ready e habilitado.
 
 **Repositório:** `iotsmartsys/IoTSmartSysCore`
 
@@ -21,7 +21,7 @@ apresentada, sem estender a outros escopos."
 | Escopo e dependências materiais | Estado da avaliação | Bloqueadores ou limites | Decisão humana e alcance |
 |---|---|---|---|
 | `AVIR-INTERPRETER`: interpreter AVANT, constantes, enum, interfaces preservadas, documentação e build `esp32_dev`, conforme especificação 0.1 | Ready | Sem bloqueador técnico identificado | Habilitado por Marcelo Miranda em `AVIR-ENG-DEC-002`, somente neste alcance. |
-| `INA228-SENSORS`: dispositivo, adapters, dependências, builds e exemplo MCB R1 para INA228 0.1 | Ready | Contrato 0.1 aprovado em `INA228-ENG-DEC-001`. [Avaliação vigente](../reports/repository-readiness/2026-12-09T002941Z-0.1-307caa09-0ec4-423a-b641-6d3a78728dee-repository-readiness.md) | Habilitação pendente. |
+| `INA228-SENSORS`: dispositivo, adapters, dependências, builds e exemplo MCB R1 para INA228 0.1 | Ready | Contrato 0.1 aprovado em `INA228-ENG-DEC-001`. [Avaliação vigente](../reports/repository-readiness/2026-12-09T002941Z-0.1-307caa09-0ec4-423a-b641-6d3a78728dee-repository-readiness.md) | Habilitado em `INA228-ENG-DEC-002`. |
 | Demais funcionalidades, platforms, environments e serviços | Não avaliados / não habilitados | Fora do contrato; não extrapolar o resultado AVANT | Nenhuma habilitação concedida. |
 
 Não se declara `Ready` global do IoTSmartSysCore. O resultado técnico do recorte
@@ -40,7 +40,8 @@ em `INA228-ENG-DEC-001`. A
 [avaliação do contrato aprovado](../reports/repository-readiness/2026-12-09T002941Z-0.1-307caa09-0ec4-423a-b641-6d3a78728dee-repository-readiness.md)
 classificou o recorte como `Ready` na baseline
 `c3a7048a572f548fabd5658d11620e9254a37aa3`.
-A decisão de habilitação do Arquiteto está pendente.
+Em 08/12/2026, Marcelo Miranda, Arquiteto, confirmou a habilitação desse
+recorte conforme contrato 0.1 e avaliação vigente (`INA228-ENG-DEC-002`).
 
 ## Validade e reavaliação do recorte AVANT
 

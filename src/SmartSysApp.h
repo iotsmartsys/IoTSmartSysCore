@@ -22,6 +22,8 @@
 // -----------------------------------------------------------------------------
 #include "Platform/Arduino/Factories/ArduinoHardwareAdapterFactory.h"
 #if IOTSMARTSYS_SENSORS_ENABLED
+#include "Platform/Arduino/Sensors/INA228CurrentSensor.h"
+#include "Platform/Arduino/Sensors/INA228VoltageSensor.h"
 #include "Platform/Arduino/Sensors/INA3221CurrentSensor.h"
 #include "Platform/Arduino/Sensors/INA3221Device.h"
 #include "Platform/Arduino/Sensors/INA3221PowerSensor.h"
