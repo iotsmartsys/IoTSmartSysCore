@@ -2,6 +2,8 @@
 #include <Wire.h>
 #include "INA228CurrentSensor.h"
 #include "INA228VoltageSensor.h"
+#include "INA228PowerSensor.h"
+
 
 namespace iotsmartsys::platform::arduino::ina228
 {
@@ -30,6 +32,13 @@ namespace iotsmartsys::platform::arduino::ina228
         return config;
     }
 
+    static INA228PowerSensorConfig buildPowerConfig()
+    {
+        INA228PowerSensorConfig config;
+        config.readingIntervalMs = 5000;
+        return config;
+    }
+
     // Construction order preserves the external ownership chain: the device
     // and adapters outlive SmartSysApp and both capabilities that reference them.
     static INA228DeviceConfig deviceConfig = buildDeviceConfig();
@@ -38,5 +47,7 @@ namespace iotsmartsys::platform::arduino::ina228
     static INA228VoltageSensor voltageAdapter(device, voltageConfig);
     static INA228CurrentSensorConfig currentConfig = buildCurrentConfig();
     static INA228CurrentSensor currentAdapter(device, currentConfig);
+    static INA228PowerSensorConfig powerConfig = buildPowerConfig();
+    static INA228PowerSensor powerAdapter(device, powerConfig);
 
 } // namespace iotsmartsys::platform::arduino::ina228
