@@ -18,6 +18,11 @@ A [análise de implementabilidade 0.1](../reports/2026-12-09T001800Z-0.1-f8482e4
 [avaliação de Repository Readiness](../reports/repository-readiness/2026-12-09T001800Z-0.1-658d00f0-7c9c-4d15-b344-dbea233d1ba5-repository-readiness.md) classificou o recorte como `Not Ready` por falta de contrato de
 engenharia aprovado aplicável e de habilitação.
 
+A [proposta de contrato de engenharia 0.1](REPOSITORY-ENGINEERING-CONTRACT-INA228.md)
+e sua [avaliação](../reports/repository-readiness/2026-12-09T002743Z-0.1-ca759b2d-0d75-42e5-b994-ea9a752010e4-repository-readiness.md)
+documentam a cobertura necessária ao recorte. A proposta aguarda aprovação
+do Arquiteto.
+
 ## EKOM-CHG-0027 — Qualificação de engenharia do recorte AVANT
 
 **Estado:** Fechada [`Closed`]

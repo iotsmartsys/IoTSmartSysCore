@@ -29,6 +29,7 @@
 |---|---|---|---|
 | Governança EKOM 4.6 | `docs/rfc/EKOM-GUIDELINES.md` | Active | Vigente desde `EKOM-CHG-0001` |
 | Engenharia e qualificação AVANT | `docs/rfc/REPOSITORY-ENGINEERING-CONTRACT.md`; `docs/rfc/REPOSITORY-READINESS.md` | Contrato Approved 0.1; recorte Ready e habilitado | Não qualifica outros escopos; `EKOM-CHG-0027` |
+| Engenharia e qualificação INA228 | `docs/rfc/REPOSITORY-ENGINEERING-CONTRACT-INA228.md`; `docs/rfc/REPOSITORY-READINESS.md` | Contrato Proposed 0.1 | Not Ready; aprovação e habilitação pendentes |
 | API pública e compatibilidade | `docs/specs/PUBLIC-API-COMPATIBILITY.md` | Active | Implemented |
 | Ciclo de vida do runtime | `docs/specs/CORE-RUNTIME-LIFECYCLE.md` | Active | Implemented |
 | Interpreter IR AVANT-LS963231305 | `docs/specs/AVANT-LS963231305-IR-COMMAND.md` | Active 0.1 — análise funcional Ready | Validated / Done por decisão do Arquiteto; validação em hardware declarada e integração à main ordenada (`EKOM-CHG-0026`, `EKOM-CHG-0027`) |

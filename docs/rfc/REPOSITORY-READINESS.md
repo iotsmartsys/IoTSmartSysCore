@@ -33,6 +33,14 @@ As recusas anteriores por ausência de qualificação permanecem históricas; es
 condição de entrada foi suprida sem dispensa e sem alterar a análise funcional.
 Esta entrega é documental e não inicia a implementação.
 
+## Qualificação do recorte INA228
+
+A [proposta de contrato 0.1](REPOSITORY-ENGINEERING-CONTRACT-INA228.md) cobre o dispositivo,
+os adapters, as dependências, os builds e o exemplo MCB R1.
+A [avaliação da proposta](../reports/repository-readiness/2026-12-09T002743Z-0.1-ca759b2d-0d75-42e5-b994-ea9a752010e4-repository-readiness.md)
+registrou a cobertura documental e mantém `Not Ready` até a aprovação
+humana e a avaliação do contrato aprovado. A habilitação está pendente.
+
 ## Validade e reavaliação do recorte AVANT
 
 Baseline técnica: `b72778c7e07819a0d212d8237cbd35078a03e161`.
