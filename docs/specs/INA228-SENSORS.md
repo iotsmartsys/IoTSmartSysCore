@@ -1,28 +1,29 @@
-# Especificação — Sensores de tensão e corrente INA228
+# Especificação — Sensores de tensão, corrente e potência INA228
 
 **ID:** `IOTSSC-INA228-SENSORS`
 
 **Classe da fonte:** Normativa
 
-**Versão:** 0.1
+**Versão:** 0.2
 
 **Estado normativo:** Rascunho [`Draft`]
 
-**Estado da implementação:** Implementada [`Implemented`]
+**Estado da implementação:** Não iniciada [`Not Started`] para o delta 0.2
 
-**Revisão de implementabilidade:** Pronta [`Ready`], conforme [relatório 0.1](../reports/2026-12-09T001800Z-0.1-f8482e44-64cc-4868-9084-07621fa69b30-implementability-analysis.md)
+**Revisão de implementabilidade:** Pendente [`Pending Review`]
 
-**Registro da implementação:** [relatório da versão 0.1](../reports/2026-12-09T003642Z-0.1-71e4ed89-269f-4426-9902-eded29567580-implementation-report.md)
-
-**Relação normativa:** Nova [`New`]
+**Relação normativa:** Altera [`Amends`] `IOTSSC-INA228-SENSORS@0.1`
+para acrescentar o adapter de potência. Preserva os contratos de potência
+e energia de `IOTSSC-POWER-ENERGY-CAPABILITY`.
 
 **Branch:** `spec/ina228-sensors`
 
 ## 1. Objetivo e autoridades
 
-Adicionar medição de tensão de barramento e corrente contínua bidirecional
-com o INA228 de um canal no runtime Arduino sobre ESP32. A aplicação pode
-registrar tensão, corrente ou ambas para o mesmo dispositivo físico.
+Oferecer medição de tensão de barramento, corrente contínua bidirecional
+e potência calculada com o INA228 de um canal no runtime Arduino sobre ESP32.
+A aplicação pode registrar os adapters separadamente ou em conjunto para
+o mesmo dispositivo físico.
 
 A extensão usa os contratos de
 [tensão](VOLTAGE-SENSING-CAPABILITY.md),
@@ -36,7 +37,10 @@ cadências de avaliação e regras de mudança das capabilities existentes.
 O exemplo segue a especificação de [exemplos executáveis](EXECUTABLE-HARDWARE-EXAMPLES.md).
 
 O recorte abrange dispositivo, adapters, configuração pública, dependência
-PlatformIO e exemplo combinado. Potência e energia nativas, carga acumulada,
+PlatformIO e exemplo combinado. O delta 0.2 acrescenta potência calculada
+e seu registro pela capability existente. O exemplo combinado conserva o
+perfil de tensão e corrente da versão 0.1. Potência e energia lidas dos
+registradores dedicados do chip, carga acumulada,
 temperatura, alertas, descoberta, reconexão automática, arbitragem geral de
 I²C e suporte nativo a ESP-IDF ficam fora do escopo.
 
@@ -100,6 +104,35 @@ I²C e suporte nativo a ESP-IDF ficam fora do escopo.
   fica `NOT_MONITORED`. Calibração ADC de zero não se aplica: a consulta
   retorna ausência e a solicitação gera diagnóstico sem alterar a medição.
 
+### Potência calculada
+
+- **INA228-012:** `INA228PowerSensor` implementa `IPowerSensor`, recebe
+  `INA228Device&` emprestado e copia sua configuração. O tipo fica acessível
+  pelo aggregate público de `SmartSysApp`. A aplicação pode registrar a
+  capability pelo overload existente `addPowerEnergyCapability(config,
+  IPowerSensor&)`. A capability continua responsável pela integração de
+  energia e pela publicação conforme a
+  [especificação de potência e energia](POWER-ENERGY-CAPABILITY.md).
+- **INA228-013:** a configuração de potência segue os limites de tensão de
+  INA228-006, os parâmetros de shunt, polaridade, deadband, mínimo
+  reportável e corrente máxima de INA228-007, e a cadência de INA228-005.
+  O canal é fixo e dispensa seletor. O limite de corrente é validado em
+  função da escala selecionada no dispositivo compartilhado.
+- **INA228-014:** o adapter segue o setup idempotente e o lifecycle de
+  INA228-003 e INA228-005. Cada tentativa obtém uma leitura de barramento
+  e uma de shunt do mesmo dispositivo. Conversão pendente mantém o
+  snapshot inicial em `NOT_READY`. Falha de aquisição detectada ou valor
+  não finito gera `NOT_READY` sem valor, preserva o timestamp da última
+  aquisição concluída e produz diagnóstico. Zero medido na faixa
+  configurada é um valor legítimo.
+- **INA228-015:** com entradas finitas e na faixa, calcular
+  `abs(tensão de barramento × corrente pelo shunt)`, com a corrente
+  calculada conforme INA228-007. Abaixo do deadband, usar corrente zero.
+  A partir do deadband, preservar a magnitude inclusive abaixo do
+  mínimo reportável. O resultado numérico fica em `ESTIMATED`, seguindo
+  o precedente do INA3221. Tensão fora da faixa, corrente acima do máximo
+  ou saturação detectada do shunt geram `INPUT_INVALID` sem valor.
+
 ### Dependência e exemplo
 
 - **INA228-009:** o manifesto público e o environment do exemplo devem
@@ -130,6 +163,8 @@ I²C e suporte nativo a ESP-IDF ficam fora do escopo.
 | AC-04 — Corrente | INA228-007 e INA228-008 | Execução instrumentada distingue ambas as polaridades, os limiares de deadband e estimativa e os estados válido e de excesso ou saturação. Solicitar calibração deixa snapshot e timestamp intactos. |
 | AC-05 — Construção e exemplo | INA228-009 a INA228-011 | Inspeção e builds de `esp32_dev` e `example_ina228_voltage_current_mcb_r1` confirmam resolução da dependência, API pública e exemplo selecionável com dois registros e README coerente. |
 | AC-06 — Bancada | INA228-010 e INA228-011 | Em ensaio autorizado, comparar tensão e corrente aos instrumentos independentes dentro da faixa inicial, verificar os dois sentidos da corrente e registrar configuração, valores e desvios observados. |
+| AC-07 — API pública e dispositivo compartilhado | INA228-012 a INA228-014 | Inspeção e builds canônicos conferem a exposição pelo aggregate e o registro pelo overload existente. Execução instrumentada distingue uso independente e combinado com tensão/corrente, setup único, consulta sem I²C e cadência com rollover. |
+| AC-08 — Potência e qualificação | INA228-013 a INA228-015 | Execução instrumentada distingue zero válido, os dois sentidos da corrente com a mesma magnitude de potência, deadband, tensão fora da faixa, saturação de shunt e falha I²C. Confirma estados, valores e timestamps pela interface existente. |
 
 Nenhum artefato automatizado de teste integra esta versão. A execução
 instrumentada e operações em hardware exigem ordem própria. Evidência
@@ -150,7 +185,13 @@ de implementação.
   configuração verificada e semântica de erros e saturação com a biblioteca.
 - O Arquiteto confirmou o exemplo MCB R1, o módulo de referência e o perfil
   inicial de bancada, e autorizou registrar esta versão.
+- O Arquiteto confirmou, em 09/12/2026, o cálculo de potência
+  `abs(V × I)` e autorizou o registro da versão 0.2. A organização por
+  sensor presente na baseline `0b6320f` deve ser preservada.
+- A [análise de implementabilidade 0.1](../reports/2026-12-09T001800Z-0.1-f8482e44-64cc-4868-9084-07621fa69b30-implementability-analysis.md)
+  e o [relatório da implementação 0.1](../reports/2026-12-09T003642Z-0.1-71e4ed89-269f-4426-9902-eded29567580-implementation-report.md)
+  são evidências da revisão anterior. O novo escopo requer análise própria.
 - O [contrato de engenharia INA228 0.1](../rfc/REPOSITORY-ENGINEERING-CONTRACT-INA228.md)
-  foi aprovado em `INA228-ENG-DEC-001`. O
-  [Repository Readiness](../rfc/REPOSITORY-READINESS.md) registra o recorte
-  `Ready` e a habilitação em `INA228-ENG-DEC-002`.
+  e a habilitação em `INA228-ENG-DEC-002` têm o alcance registrado no
+  [Repository Readiness](../rfc/REPOSITORY-READINESS.md). A cobertura
+  do delta de potência e da baseline refatorada deve ser reavaliada.

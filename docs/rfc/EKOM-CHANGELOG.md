@@ -3,6 +3,21 @@
 Este arquivo registra transações iniciadas sob EKOM 4.6. O histórico anterior
 permanece preservado em `docs/rfc/EKM-CHANGELOG.md`.
 
+## EKOM-CHG-0029 — Autoria do adapter de potência INA228
+
+**Estado:** Aberta [`Open`]
+
+**Especificação relacionada:** `IOTSSC-INA228-SENSORS@0.2`
+
+**Estado da implementação:** Não iniciada [`Not Started`] para o delta 0.2
+
+O Arquiteto confirmou o registro da versão 0.2 e o cálculo de potência
+`abs(V × I)`. A [especificação](../specs/INA228-SENSORS.md) acrescenta
+o adapter `IPowerSensor` para o INA228 de um canal, com o registro e a
+integração de energia da capability existente. A refatoração da baseline
+`0b6320f` é preservada. A análise funcional e a avaliação de cobertura
+do novo recorte permanecem pendentes.
+
 ## EKOM-CHG-0028 — Autoria do suporte INA228
 
 **Estado:** Aberta [`Open`]
