@@ -10,7 +10,7 @@
 #include "Contracts/Capabilities/PowerEnergyCapability.h"
 #include "Contracts/Providers/Time.h"
 #include "Core/Sensors/CompositePowerSensor.h"
-#include "Platform/Arduino/Sensors/INA3221PowerSensor.h"
+#include "Platform/Arduino/Sensors/INA3221/INA3221PowerSensor.h"
 #include "../test_capability_identity/mocks/FakeAdapterFactory.h"
 
 using namespace iotsmartsys;
