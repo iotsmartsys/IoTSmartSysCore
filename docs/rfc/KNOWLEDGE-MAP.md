@@ -4,7 +4,7 @@
 
 **Estado da fonte:** Vigente
 
-**Última atualização:** 09/12/2026 (implementação e builds do adapter de potência INA228 0.2)
+**Última atualização:** 09/12/2026 (encerramento da especificação INA228 0.2)
 
 ## 1. Governança
 
@@ -42,7 +42,7 @@
 | Leitura de corrente contínua fotovoltaica | `docs/specs/CURRENT-SENSING-CAPABILITY.md` | Active 0.6 — Ready | Validated; `Done` após integração à `main` (`EKM-CHG-0052`) |
 | Medição de tensão por Hardware Adapter | `docs/specs/VOLTAGE-SENSING-CAPABILITY.md` | Active 0.1 — Ready | Validated; `Done` após integração à `main`; `-1000.00` significa leitura ADC abaixo de `VoltageSensorConfig::adcMinimumMv` (`EKOM-CHG-0004`) |
 | Sensores de tensão e corrente INA3221 | `docs/specs/INA3221-SENSORS.md` | Active 0.2 — Ready | Validated; `Done` após validação do Arquiteto e integração à `main` (`EKOM-CHG-0021`) |
-| Sensores de tensão, corrente e potência INA228 | `docs/specs/INA228-SENSORS.md` | Draft 0.2 — análise funcional Ready | Potência Implemented; em Revisão (`EKOM-CHG-0029`); tensão e corrente implementadas na 0.1 (`EKOM-CHG-0028`) |
+| Sensores de tensão, corrente e potência INA228 | `docs/specs/INA228-SENSORS.md` | Active 0.2 — análise funcional Ready | Implemented / Done por decisão do Arquiteto (`EKOM-CHG-0028`, `EKOM-CHG-0029`); bancada Not Executed |
 | Potência e energia por sensor abstrato | `docs/specs/POWER-ENERGY-CAPABILITY.md` | Active 0.4 — Ready | Validated; `Done` após integração à `main` (`EKOM-CHG-0023`) |
 | Temperatura por NTC resistivo | `docs/specs/NTC-TEMPERATURE-SENSOR.md` | Active 0.1 — Ready | Validated; `Done` após integração à `main`; leitura inválida retorna `-1000.0f` (`EKOM-CHG-0007`) |
 | ADC1 por modelo de ESP32 | `docs/specs/ESP32-ADC1-SUPPORT.md` | Active 0.2 — análise Ready | Implemented / Done; encerrada e integrada à main por ordem do Arquiteto; limitação H2 preservada (`EKOM-CHG-0025`) |
@@ -177,7 +177,7 @@ IoTSmartSysCore
 │   ├── capabilities, builders e hardware adapters
 │   ├── ADC1 0.2: mapas por target, enum NTC e leitura calibrada
 │   ├── dispositivo INA3221 compartilhado e adapters externos de tensão/corrente
-│   ├── INA228: dispositivo de um canal, tensão e corrente 0.1, potência 0.2 (Draft)
+│   ├── INA228: dispositivo de um canal, tensão e corrente 0.1, potência 0.2
 │   ├── proposta 0.4: potência abstrata por composite ou INA3221 e integração
 │   └── settings, conectividade, provisioning e OTA
 ├── Interfaces e integrações
@@ -207,9 +207,9 @@ flowchart LR
     APP -->|"possui dispositivo e adapters"| INA["INA3221Device compartilhado"]
     CORE -->|"setup/handle por referência"| INA
     INA -->|"I²C Wire"| HW
-    APP -->|"ownership proposto"| INA228["INA228 de um canal (Draft 0.2)"]
+    APP -->|"possui dispositivo e adapters"| INA228["INA228 de um canal (0.2)"]
     CORE -->|"tensão e corrente por interfaces existentes"| INA228
-    INA228 -->|"potência calculada proposta na 0.2"| PSENSOR
+    INA228 -->|"potência calculada"| PSENSOR
     HW -->|"snapshots de tensão e corrente"| PSENSOR["IPowerSensor"]
     INA -->|"tensão e corrente do canal"| PSENSOR
     PSENSOR -->|"snapshot de potência"| POWER["PowerEnergyCapability"]

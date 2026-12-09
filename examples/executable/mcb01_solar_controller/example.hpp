@@ -5,8 +5,8 @@
 #include <memory>
 
 #include "Platform/Arduino/Adapters/OutputHardwareAdapter.h"
-#include "Platform/Arduino/Sensors/ACS712C30ACurrentSensor.h"
-#include "Platform/Arduino/Sensors/ResistiveDividerVoltageSensor.h"
+#include "Platform/Arduino/Sensors/ACS712/ACS712C30ACurrentSensor.h"
+#include "Platform/Arduino/Sensors/RDV/ResistiveDividerVoltageSensor.h"
 #include "SmartSysApp.h"
 
 #ifndef EXAMPLE_BOARD_ID

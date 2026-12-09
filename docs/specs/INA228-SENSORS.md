@@ -6,9 +6,13 @@
 
 **Versão:** 0.2
 
-**Estado normativo:** Rascunho [`Draft`]
+**Estado normativo:** Vigente [`Active`]
 
 **Estado da implementação:** Implementada [`Implemented`] para o delta 0.2
+
+**Estado da entrega:** Concluída [`Done`] por decisão do Arquiteto
+
+**Registro de encerramento:** [relatório 0.2](../reports/2026-12-09T191729Z-0.2-95c1ec6f-1bde-4ad4-9d28-f0dde2a05206-finalization-report.md)
 
 **Revisão de implementabilidade:** Pronta [`Ready`], conforme [relatório 0.2](../reports/2026-12-09T172606Z-0.2-480107d8-2ca4-4c17-9135-df1e746125b2-implementability-analysis.md)
 

@@ -2,8 +2,8 @@
 
 #include <Arduino.h>
 
-#include "Platform/Arduino/Sensors/ACS712C30ACurrentSensor.h"
-#include "Platform/Arduino/Sensors/ResistiveDividerVoltageSensor.h"
+#include "Platform/Arduino/Sensors/ACS712/ACS712C30ACurrentSensor.h"
+#include "Platform/Arduino/Sensors/RDV/ResistiveDividerVoltageSensor.h"
 #include "SmartSysApp.h"
 
 #ifndef ITS_MCB01_J4_EXT_ADC

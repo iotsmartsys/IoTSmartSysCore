@@ -20,9 +20,9 @@ ENVIRONMENTS = (
     "adc1_p4_arduino3",
 )
 SOURCES = (
-    "Platform/Arduino/Sensors/NtcTemperatureSensor.cpp",
-    "Platform/Arduino/Sensors/ACS712C30ACurrentSensor.cpp",
-    "Platform/Arduino/Sensors/ResistiveDividerVoltageSensor.cpp",
+    "Platform/Arduino/Sensors/NTC/NtcTemperatureSensor.cpp",
+    "Platform/Arduino/Sensors/ACS712/ACS712C30ACurrentSensor.cpp",
+    "Platform/Arduino/Sensors/RDV/ResistiveDividerVoltageSensor.cpp",
     "Platform/Arduino/Factories/ArduinoHardwareAdapterFactory.cpp",
     "Infra/Factories/SensorFactory.cpp",
     "App/Builders/Builders/CapabilitiesBuilder.cpp",

@@ -5,7 +5,7 @@ permanece preservado em `docs/rfc/EKM-CHANGELOG.md`.
 
 ## EKOM-CHG-0029 — Autoria do adapter de potência INA228
 
-**Estado:** Aberta [`Open`]
+**Estado:** Fechada [`Closed`]
 
 **Especificação relacionada:** `IOTSSC-INA228-SENSORS@0.2`
 
@@ -35,9 +35,16 @@ completou o adapter de potência na estrutura refatorada, com os dois
 builds canônicos aprovados. A entrega segue para Revisão. Execução
 instrumentada e bancada permanecem `Not Executed`.
 
+A [revisão de integração](../reports/2026-12-09T191019Z-0.2-bbdc324b-cf22-427f-8c20-c1f33912dc72-review-report.md) apontou defeitos no factory
+e em consumidores da refatoração. O Arquiteto autorizou as correções
+e ordenou encerrar e promover a branch à `main`. Os builds e a inspeção
+estão no [relatório de correção](../reports/2026-12-09T191729Z-0.2-303b2e0c-982a-4005-8b41-adf709530427-implementation-correction-report.md). O
+[encerramento](../reports/2026-12-09T191729Z-0.2-95c1ec6f-1bde-4ad4-9d28-f0dde2a05206-finalization-report.md) registra a decisão e as evidências
+disponíveis. Bancada e execução instrumentada permanecem `Not Executed`.
+
 ## EKOM-CHG-0028 — Autoria do suporte INA228
 
-**Estado:** Aberta [`Open`]
+**Estado:** Fechada [`Closed`]
 
 **Especificação relacionada:** `IOTSSC-INA228-SENSORS@0.1`
 
@@ -67,6 +74,8 @@ os adapters INA228, as dependências e o exemplo MCB R1. Os builds de
 `esp32_dev` e `example_ina228_voltage_current_mcb_r1` passaram.
 A entrega segue para Revisão. Execução instrumentada e bancada
 permanecem `Not Executed`.
+
+O recorte 0.1 integra o encerramento da versão 0.2 em `EKOM-CHG-0029`.
 
 ## EKOM-CHG-0027 — Qualificação de engenharia do recorte AVANT
 
