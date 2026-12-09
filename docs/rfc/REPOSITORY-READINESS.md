@@ -1,4 +1,4 @@
-# Repository Readiness — recorte AVANT
+# Repository Readiness — IoTSmartSysCore
 
 **Classe da fonte:** Operacional
 
@@ -21,6 +21,7 @@ apresentada, sem estender a outros escopos."
 | Escopo e dependências materiais | Estado da avaliação | Bloqueadores ou limites | Decisão humana e alcance |
 |---|---|---|---|
 | `AVIR-INTERPRETER`: interpreter AVANT, constantes, enum, interfaces preservadas, documentação e build `esp32_dev`, conforme especificação 0.1 | Ready | Sem bloqueador técnico identificado | Habilitado por Marcelo Miranda em `AVIR-ENG-DEC-002`, somente neste alcance. |
+| INA228 0.1: dispositivo, adapters externos, dependência, build e exemplo MCB R1 | Not Ready | Sem contrato de engenharia aprovado para o recorte | Sem habilitação. [Avaliação INA228 0.1](../reports/repository-readiness/2026-12-09T001800Z-0.1-658d00f0-7c9c-4d15-b344-dbea233d1ba5-repository-readiness.md) |
 | Demais funcionalidades, platforms, environments e serviços | Não avaliados / não habilitados | Fora do contrato; não extrapolar o resultado AVANT | Nenhuma habilitação concedida. |
 
 Não se declara `Ready` global do IoTSmartSysCore. O resultado técnico do recorte
@@ -32,7 +33,7 @@ As recusas anteriores por ausência de qualificação permanecem históricas; es
 condição de entrada foi suprida sem dispensa e sem alterar a análise funcional.
 Esta entrega é documental e não inicia a implementação.
 
-## Validade e reavaliação
+## Validade e reavaliação do recorte AVANT
 
 Baseline técnica: `b72778c7e07819a0d212d8237cbd35078a03e161`.
 Contrato aprovado: versão 0.1, identificado também por hash na avaliação.

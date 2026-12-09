@@ -14,8 +14,9 @@ permanece preservado em `docs/rfc/EKM-CHANGELOG.md`.
 O Arquiteto autorizou registrar [INA228-SENSORS.md](../specs/INA228-SENSORS.md)
 em `Draft`, com adapters de tensão e corrente para o INA228 de um canal.
 O exemplo combinado usa a MCB R1 e o módulo 5832 com shunt de 15 mΩ.
-A análise de implementabilidade e a qualificação do recorte permanecem
-pendentes.
+A [análise de implementabilidade 0.1](../reports/2026-12-09T001800Z-0.1-f8482e44-64cc-4868-9084-07621fa69b30-implementability-analysis.md) classificou a versão como `Ready`. A
+[avaliação de Repository Readiness](../reports/repository-readiness/2026-12-09T001800Z-0.1-658d00f0-7c9c-4d15-b344-dbea233d1ba5-repository-readiness.md) classificou o recorte como `Not Ready` por falta de contrato de
+engenharia aprovado aplicável e de habilitação.
 
 ## EKOM-CHG-0027 — Qualificação de engenharia do recorte AVANT
 
