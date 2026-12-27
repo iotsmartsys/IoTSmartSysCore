@@ -6,7 +6,9 @@
 
 **Versão:** 0.1
 
-**Estado normativo:** Em andamento [`In Progress`]
+**Estado normativo:** Concluída [`Done`] por decisão do Arquiteto
+
+**Registro de encerramento:** [homologação e decisão do Arquiteto](../reports/MQTT-CREDENTIAL-STORAGE-CAPACITY/2026-12-27T214215Z-0.1-finalization-report.md)
 
 **Relação normativa:** Nova [`New`]. Preserva `RUN-002`, `RUN-005`, `RUN-009`,
 `RUN-010` e `RUN-011` de [Core Runtime Lifecycle](CORE-RUNTIME-LIFECYCLE.md)

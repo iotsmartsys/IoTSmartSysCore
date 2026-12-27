@@ -5,7 +5,7 @@ permanece preservado em `docs/rfc/EKM-CHANGELOG.md`.
 
 ## EKOM-CHG-0030 — Capacidade de armazenamento das credenciais MQTT
 
-**Estado:** Em andamento [`In Progress`]
+**Estado:** Fechada [`Closed`]
 
 **Especificação relacionada:** `IOTSSC-MQTT-CREDENTIAL-STORAGE-CAPACITY@0.1`
 
@@ -16,6 +16,14 @@ settings em gravações completas e somente Wi-Fi. O [relatório de
 implementação](../reports/MQTT-CREDENTIAL-STORAGE-CAPACITY/2026-12-27T211829Z-0.1-22a4f02a-522d-43c7-818c-1cf3ce2dd481-implementation-report.md) registra builds, limites das verificações
 e os critérios de homologação física e integração a cargo do Arquiteto.
 A [revisão independente](../reports/MQTT-CREDENTIAL-STORAGE-CAPACITY/2026-12-27T211943Z-0.1-76bfe648-b461-4f7e-9029-60dc44700342-review-report.md) não identificou defeito material no recorte verificado.
+
+O Arquiteto homologou o commit `a9249cc` em ESP32-S3 e ESP32-WROOM,
+aceitou as limitações dos builds C3 e C6 e dispensou as verificações
+remanescentes de AC-04 e AC-05. A [decisão de encerramento e as
+evidências físicas](../reports/MQTT-CREDENTIAL-STORAGE-CAPACITY/2026-12-27T214215Z-0.1-finalization-report.md)
+registram o alcance verificado. DT-16 a DT-21 permanecem fora do recorte.
+A publicação de 1.0.64 permanece pendente pelos impedimentos registrados
+no relatório de encerramento.
 
 ## EKOM-CHG-0029 — Autoria do adapter de potência INA228
 
