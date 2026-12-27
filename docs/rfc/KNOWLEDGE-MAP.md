@@ -4,7 +4,7 @@
 
 **Estado da fonte:** Vigente
 
-**Última atualização:** 09/12/2026 (encerramento da especificação INA228 0.2)
+**Última atualização:** 27/12/2026 (capacidade de armazenamento MQTT)
 
 ## 1. Governança
 
@@ -33,6 +33,7 @@
 | Qualificação do delta de potência INA228 | `docs/rfc/REPOSITORY-ENGINEERING-CONTRACT-INA228-POWER.md`; `docs/rfc/REPOSITORY-READINESS.md` | Adendo Approved 0.1 em `INA228-PWR-ENG-DEC-001` | Ready e habilitado em `INA228-PWR-ENG-DEC-002` |
 | API pública e compatibilidade | `docs/specs/PUBLIC-API-COMPATIBILITY.md` | Active | Implemented |
 | Ciclo de vida do runtime | `docs/specs/CORE-RUNTIME-LIFECYCLE.md` | Active | Implemented |
+| Capacidade de armazenamento das credenciais MQTT | `docs/specs/MQTT-CREDENTIAL-STORAGE-CAPACITY.md` | In Progress 0.1 | Provider NVS v8, leitura v3–v7. Revisão e homologação conforme `EKOM-CHG-0030`. |
 | Interpreter IR AVANT-LS963231305 | `docs/specs/AVANT-LS963231305-IR-COMMAND.md` | Active 0.1 — análise funcional Ready | Validated / Done por decisão do Arquiteto; validação em hardware declarada e integração à main ordenada (`EKOM-CHG-0026`, `EKOM-CHG-0027`) |
 | Capacidade configurável do runtime | `docs/specs/RUNTIME-CAPABILITY-CAPACITY.md` | Active 0.2 — Ready | Validated; default 8, perfil MCB01 12, snapshot NVS v3 com migração v2; `Done` após integração à `main` (`EKOM-CHG-0022`) |
 | Release e distribuição | `docs/specs/RELEASE-AND-DISTRIBUTION.md` | Active | In Progress |
@@ -87,7 +88,7 @@ O firmware local `src/main.cpp` é ignorado pelo Git e não integra a entrega.
 | API pública | Specified | `src/SmartSysApp.*`, builders, interfaces, configs | Compatibilidade exige validação dedicada |
 | Runtime principal | Specified | `src/main.cpp`, `src/SmartSysApp.cpp` | Arduino sobre ESP32 |
 | Capabilities | Specified | builders, adapters e contracts | Controle de garagem ativo; persistência binária 0.6 `Active`/`Validated`/`Ready for Integration` (`EKM-CHG-0032`), com BCS-REV-001/002 encerrados, BCS-REV-003 `Deferred` e suítes em quarentena; leitura fotovoltaica `IOTSSC-CURRENT-SENSOR@0.6` em `Active`/`Ready`/`Validated`/`Done` (`EKM-CHG-0052`); medição de tensão `IOTSSC-VOLTAGE-SENSOR@0.1` em `Active`/`Ready`/`Validated`/`Done` (`EKOM-CHG-0004`); adapters INA3221 de tensão e corrente em `Active 0.2`/`Ready`/`Validated`/`Done` (`EKOM-CHG-0021`); abstração de potência `IOTSSC-POWER-ENERGY-CAPABILITY@0.4` em `Draft`/`Ready`/`Not Started`, preservando 0.3 como baseline validada (`EKOM-CHG-0023`); temperatura por NTC `IOTSSC-NTC-TEMPERATURE-SENSOR@0.1` em `Active`/`Ready`/`Validated`/`Done` (`EKOM-CHG-0007`); atuador binário de ventilador `IOTSSC-FAN-CAPABILITY@0.1` em `Active`/`Ready`/`Validated`/`Done` (`EKOM-CHG-0010`) |
-| Settings e API HTTP/HTTPS | Mapped | settings, API e storage | Histórico de regressões; falta especificação profunda |
+| Settings e API HTTP/HTTPS | Mapped | settings, API e storage | A capacidade NVS das credenciais MQTT tem especificação própria. A especificação ampla de settings continua pendente. |
 | Wi-Fi e MQTT | Mapped | connectivity e transport | MQTT é transporte principal |
 | UART | Inventoried | serial transport | Transporte auxiliar |
 | Provisioning e factory reset | Mapped | bootstrap e platform services | Requer especificação própria quando tocado |

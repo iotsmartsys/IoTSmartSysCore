@@ -3,6 +3,20 @@
 Este arquivo registra transações iniciadas sob EKOM 4.6. O histórico anterior
 permanece preservado em `docs/rfc/EKM-CHANGELOG.md`.
 
+## EKOM-CHG-0030 — Capacidade de armazenamento das credenciais MQTT
+
+**Estado:** Em andamento [`In Progress`]
+
+**Especificação relacionada:** `IOTSSC-MQTT-CREDENTIAL-STORAGE-CAPACITY@0.1`
+
+O Arquiteto aprovou a [especificação](../specs/MQTT-CREDENTIAL-STORAGE-CAPACITY.md),
+aceitou a limitação de rollback após a primeira gravação v8 e autorizou
+a implementação. O provider preserva a leitura v3 a v7 e migra os
+settings em gravações completas e somente Wi-Fi. O [relatório de
+implementação](../reports/MQTT-CREDENTIAL-STORAGE-CAPACITY/2026-12-27T211829Z-0.1-22a4f02a-522d-43c7-818c-1cf3ce2dd481-implementation-report.md) registra builds, limites das verificações
+e os critérios de homologação física e integração a cargo do Arquiteto.
+A [revisão independente](../reports/MQTT-CREDENTIAL-STORAGE-CAPACITY/2026-12-27T211943Z-0.1-76bfe648-b461-4f7e-9029-60dc44700342-review-report.md) não identificou defeito material no recorte verificado.
+
 ## EKOM-CHG-0029 — Autoria do adapter de potência INA228
 
 **Estado:** Fechada [`Closed`]

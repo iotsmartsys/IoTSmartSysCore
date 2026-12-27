@@ -13,12 +13,15 @@
 #include "esp_mac.h"
 #include <cstring>
 #include <algorithm>
+#include <memory>
+#include <new>
+#include <type_traits>
 
 namespace iotsmartsys::platform::espressif
 {
     namespace
     {
-        struct LegacyStoredMqttConfigV3
+        struct LegacyMqttConfig
         {
             char host[128];
             std::int32_t port;
@@ -28,17 +31,17 @@ namespace iotsmartsys::platform::espressif
             std::int32_t ttl;
         };
 
-        struct LegacyStoredMqttSettingsV3
+        template <std::size_t Profiles>
+        struct LegacyMqttSettings
         {
-            LegacyStoredMqttConfigV3 primary;
-            LegacyStoredMqttConfigV3 secondary;
+            LegacyMqttConfig brokers[Profiles];
             char announce_topic[128];
             char command_topic[128];
             char notify_topic[128];
             char profile[16];
         };
 
-        struct LegacyStoredFirmwareConfigV3
+        struct LegacyFirmware
         {
             char url[128];
             char manifest[160];
@@ -46,169 +49,13 @@ namespace iotsmartsys::platform::espressif
             char update[8];
         };
 
-        struct LegacyStoredWifiConfigV3
+        struct LegacyWifi
         {
             char ssid[64];
             char password[64];
         };
 
-        struct LegacyStoredApiConfigV3
-        {
-            char url[128];
-            char key[128];
-            char basic_auth[160];
-        };
-
-        struct LegacyStoredSettingsV3
-        {
-            std::uint32_t version;
-            std::uint8_t in_config_mode;
-            std::int32_t logLevel;
-
-            LegacyStoredMqttSettingsV3 mqtt;
-            LegacyStoredFirmwareConfigV3 firmware;
-            LegacyStoredWifiConfigV3 wifi;
-            LegacyStoredApiConfigV3 api;
-        };
-
-        struct LegacyStoredMqttConfigV4
-        {
-            char host[128];
-            std::int32_t port;
-            char user[64];
-            char password[64];
-            char protocol[8];
-            std::int32_t ttl;
-        };
-
-        struct LegacyStoredMqttSettingsV4
-        {
-            LegacyStoredMqttConfigV4 primary;
-            LegacyStoredMqttConfigV4 secondary;
-            char announce_topic[128];
-            char command_topic[128];
-            char notify_topic[128];
-            char profile[16];
-        };
-
-        struct LegacyStoredFirmwareConfigV4
-        {
-            char url[128];
-            char manifest[160];
-            std::uint8_t verify_sha256;
-            char update[8];
-        };
-
-        struct LegacyStoredWifiConfigV4
-        {
-            char ssid[64];
-            char password[64];
-        };
-
-        struct LegacyStoredApiConfigV4
-        {
-            char url[128];
-            char key[128];
-            char basic_auth[160];
-        };
-
-        struct LegacyStoredSettingsV4
-        {
-            std::uint32_t version;
-            std::uint8_t in_config_mode;
-            std::int32_t logLevel;
-
-            LegacyStoredMqttSettingsV4 mqtt;
-            LegacyStoredFirmwareConfigV4 firmware;
-            LegacyStoredWifiConfigV4 wifi;
-            LegacyStoredApiConfigV4 api;
-        };
-
-        struct LegacyStoredMqttConfigV5
-        {
-            char host[128];
-            std::int32_t port;
-            char user[64];
-            char password[64];
-            char protocol[8];
-            std::int32_t ttl;
-        };
-
-        struct LegacyStoredMqttSettingsV5
-        {
-            LegacyStoredMqttConfigV5 primary;
-            LegacyStoredMqttConfigV5 secondary;
-            LegacyStoredMqttConfigV5 tertiary;
-            char announce_topic[128];
-            char command_topic[128];
-            char notify_topic[128];
-            char profile[16];
-        };
-
-        struct LegacyStoredFirmwareConfigV5
-        {
-            char url[128];
-            char manifest[160];
-            std::uint8_t verify_sha256;
-            char update[8];
-        };
-
-        struct LegacyStoredWifiConfigV5
-        {
-            char ssid[64];
-            char password[64];
-        };
-
-        struct LegacyStoredApiConfigV5
-        {
-            char url[128];
-            char key[128];
-            char basic_auth[160];
-        };
-
-        struct LegacyStoredSettingsV5
-        {
-            std::uint32_t version;
-            std::uint8_t in_config_mode;
-            std::uint8_t device_registered;
-            std::int32_t logLevel;
-
-            LegacyStoredMqttSettingsV5 mqtt;
-            LegacyStoredFirmwareConfigV5 firmware;
-            LegacyStoredWifiConfigV5 wifi;
-            LegacyStoredApiConfigV5 api;
-        };
-
-        struct LegacyStoredMqttConfigV6
-        {
-            char host[128];
-            std::int32_t port;
-            char user[64];
-            char password[64];
-            char protocol[8];
-            std::int32_t ttl;
-        };
-
-        struct LegacyStoredMqttSettingsV6
-        {
-            LegacyStoredMqttConfigV6 primary;
-            LegacyStoredMqttConfigV6 secondary;
-            LegacyStoredMqttConfigV6 tertiary;
-            char announce_topic[128];
-            char command_topic[128];
-            char notify_topic[128];
-            char profile[16];
-        };
-
-        struct LegacyStoredFirmwareConfigV6
-        {
-            char url[128];
-            char manifest[160];
-            std::uint8_t verify_sha256;
-            char update[8];
-        };
-
-        struct LegacyStoredWifiConfigV6
+        struct LegacyProfileWifi
         {
             char primary_ssid[64];
             char primary_password[64];
@@ -221,25 +68,121 @@ namespace iotsmartsys::platform::espressif
             char password[64];
         };
 
-        struct LegacyStoredApiConfigV6
+        struct LegacyApi
         {
             char url[128];
             char key[128];
             char basic_auth[160];
         };
 
-        struct LegacyStoredSettingsV6
+        // v3 and v4 share a layout. Their version numbers distinguish the read defaults.
+        struct LegacySettingsV3V4
+        {
+            std::uint32_t version;
+            std::uint8_t in_config_mode;
+            std::int32_t logLevel;
+            LegacyMqttSettings<2> mqtt;
+            LegacyFirmware firmware;
+            LegacyWifi wifi;
+            LegacyApi api;
+        };
+
+        template <typename Wifi>
+        struct LegacySettings
         {
             std::uint32_t version;
             std::uint8_t in_config_mode;
             std::uint8_t device_registered;
             std::int32_t logLevel;
-
-            LegacyStoredMqttSettingsV6 mqtt;
-            LegacyStoredFirmwareConfigV6 firmware;
-            LegacyStoredWifiConfigV6 wifi;
-            LegacyStoredApiConfigV6 api;
+            LegacyMqttSettings<3> mqtt;
+            LegacyFirmware firmware;
+            Wifi wifi;
+            LegacyApi api;
         };
+
+        using LegacySettingsV5 = LegacySettings<LegacyWifi>;
+        using LegacySettingsV6 = LegacySettings<LegacyProfileWifi>;
+
+        struct LegacySettingsV7
+        {
+            std::uint32_t version;
+            std::uint8_t in_config_mode;
+            std::uint8_t device_registered;
+            std::int32_t logLevel;
+            std::int32_t collect_interval_metrics;
+            LegacyMqttSettings<3> mqtt;
+            LegacyFirmware firmware;
+            LegacyProfileWifi wifi;
+            LegacyApi api;
+        };
+
+        static_assert(sizeof(LegacySettingsV3V4) == 1800);
+        static_assert(sizeof(LegacySettingsV5) == 2072);
+        static_assert(sizeof(LegacySettingsV6) == 2472);
+        static_assert(sizeof(LegacySettingsV7) == 2476);
+
+        template <typename Legacy, typename Stored>
+        void importLegacy(const Legacy &src, Stored &dst)
+        {
+            dst.version = src.version;
+            dst.in_config_mode = src.in_config_mode;
+            dst.logLevel = src.logLevel;
+            if constexpr (!std::is_same<Legacy, LegacySettingsV3V4>::value)
+            {
+                dst.device_registered = src.device_registered;
+            }
+            if constexpr (std::is_same<Legacy, LegacySettingsV7>::value)
+            {
+                dst.collect_interval_metrics = src.collect_interval_metrics;
+            }
+
+            const auto copyBroker = [](const LegacyMqttConfig &legacy, auto &broker)
+            {
+                std::memcpy(broker.host, legacy.host, sizeof(legacy.host));
+                broker.port = legacy.port;
+                std::memcpy(broker.user, legacy.user, sizeof(legacy.user));
+                std::memcpy(broker.password, legacy.password, sizeof(legacy.password));
+                std::memcpy(broker.protocol, legacy.protocol, sizeof(legacy.protocol));
+                broker.ttl = legacy.ttl;
+            };
+            copyBroker(src.mqtt.brokers[0], dst.mqtt.primary);
+            copyBroker(src.mqtt.brokers[1], dst.mqtt.secondary);
+            if constexpr (!std::is_same<Legacy, LegacySettingsV3V4>::value)
+            {
+                copyBroker(src.mqtt.brokers[2], dst.mqtt.tertiary);
+            }
+            else
+            {
+                dst.mqtt.tertiary.port = core::settings::MqttConfig{}.port;
+            }
+            std::memcpy(dst.mqtt.announce_topic, src.mqtt.announce_topic, sizeof(src.mqtt.announce_topic));
+            std::memcpy(dst.mqtt.command_topic, src.mqtt.command_topic, sizeof(src.mqtt.command_topic));
+            std::memcpy(dst.mqtt.notify_topic, src.mqtt.notify_topic, sizeof(src.mqtt.notify_topic));
+            std::memcpy(dst.mqtt.profile, src.mqtt.profile, sizeof(src.mqtt.profile));
+
+            // Preserve stored values before runtime overrides or normalization.
+            static_assert(sizeof(dst.firmware) == sizeof(src.firmware));
+            static_assert(sizeof(dst.api) == sizeof(src.api));
+            std::memcpy(&dst.firmware, &src.firmware, sizeof(src.firmware));
+            std::memcpy(&dst.api, &src.api, sizeof(src.api));
+
+            if constexpr (std::is_same<decltype(src.wifi), LegacyProfileWifi>::value)
+            {
+                static_assert(sizeof(dst.wifi) == sizeof(src.wifi));
+                std::memcpy(&dst.wifi, &src.wifi, sizeof(src.wifi));
+            }
+            else
+            {
+                std::memcpy(dst.wifi.ssid, src.wifi.ssid, sizeof(src.wifi.ssid));
+                std::memcpy(dst.wifi.password, src.wifi.password, sizeof(src.wifi.password));
+                std::memcpy(dst.wifi.profile, "primary", sizeof("primary"));
+                if constexpr (std::is_same<Legacy, LegacySettingsV5>::value)
+                {
+                    std::memcpy(dst.wifi.primary_ssid, src.wifi.ssid, sizeof(src.wifi.ssid));
+                    std::memcpy(dst.wifi.primary_password, src.wifi.password, sizeof(src.wifi.password));
+                }
+            }
+        }
 
         const char *compiledEnvironmentId()
         {
@@ -378,329 +321,8 @@ namespace iotsmartsys::platform::espressif
         return (src && *src) ? std::string(src) : std::string();
     }
 
-    static void fromLegacyStoredV3(const LegacyStoredSettingsV3 &src, core::settings::Settings &dst)
+    void EspIdfNvsSettingsProvider::toStored(const core::settings::Settings &src, StoredSettings &dst)
     {
-        const auto toStdString = [](const char *value) -> std::string
-        {
-            return (value && *value) ? std::string(value) : std::string();
-        };
-
-        dst.in_config_mode = (src.in_config_mode != 0);
-        dst.device_registered = false;
-
-        dst.mqtt.primary.host = toStdString(src.mqtt.primary.host);
-        dst.mqtt.primary.port = static_cast<int>(src.mqtt.primary.port);
-        dst.mqtt.primary.user = toStdString(src.mqtt.primary.user);
-        dst.mqtt.primary.password = toStdString(src.mqtt.primary.password);
-        dst.mqtt.primary.protocol = toStdString(src.mqtt.primary.protocol);
-        dst.mqtt.primary.ttl = static_cast<int>(src.mqtt.primary.ttl);
-
-        dst.mqtt.secondary.host = toStdString(src.mqtt.secondary.host);
-        dst.mqtt.secondary.port = static_cast<int>(src.mqtt.secondary.port);
-        dst.mqtt.secondary.user = toStdString(src.mqtt.secondary.user);
-        dst.mqtt.secondary.password = toStdString(src.mqtt.secondary.password);
-        dst.mqtt.secondary.protocol = toStdString(src.mqtt.secondary.protocol);
-        dst.mqtt.secondary.ttl = static_cast<int>(src.mqtt.secondary.ttl);
-
-        dst.mqtt.announce_topic = toStdString(src.mqtt.announce_topic);
-        dst.mqtt.command_topic = toStdString(src.mqtt.command_topic);
-        dst.mqtt.notify_topic = toStdString(src.mqtt.notify_topic);
-        dst.mqtt.profile = toStdString(src.mqtt.profile);
-
-        dst.firmware.url = toStdString(src.firmware.url);
-        dst.firmware.manifest = resolveFirmwareManifest(toStdString(src.firmware.manifest));
-        dst.firmware.verify_sha256 = (src.firmware.verify_sha256 != 0);
-        dst.firmware.update = toStdString(src.firmware.update);
-
-        dst.wifi.ssid = toStdString(src.wifi.ssid);
-        dst.wifi.password = toStdString(src.wifi.password);
-
-#ifdef IOTSMARTSYS_API_URL
-        dst.api.url = IOTSMARTSYS_API_URL;
-#else
-        dst.api.url = toStdString(src.api.url);
-#endif
-        dst.api.key = toStdString(src.api.key);
-        dst.api.basic_auth = toStdString(src.api.basic_auth);
-
-        switch (src.logLevel)
-        {
-        case 0:
-            dst.logLevel = iotsmartsys::core::LogLevel::Error;
-            break;
-        case 1:
-            dst.logLevel = iotsmartsys::core::LogLevel::Warn;
-            break;
-        case 2:
-            dst.logLevel = iotsmartsys::core::LogLevel::Info;
-            break;
-        case 3:
-            dst.logLevel = iotsmartsys::core::LogLevel::Debug;
-            break;
-        case 4:
-            dst.logLevel = iotsmartsys::core::LogLevel::Trace;
-            break;
-        default:
-            dst.logLevel = iotsmartsys::core::LogLevel::Error;
-            break;
-        }
-    }
-
-    static void fromLegacyStoredV4(const LegacyStoredSettingsV4 &src, core::settings::Settings &dst)
-    {
-        const auto toStdString = [](const char *value) -> std::string
-        {
-            return (value && *value) ? std::string(value) : std::string();
-        };
-
-        dst.in_config_mode = (src.in_config_mode != 0);
-        dst.device_registered = false;
-
-        dst.mqtt.primary.host = toStdString(src.mqtt.primary.host);
-        dst.mqtt.primary.port = static_cast<int>(src.mqtt.primary.port);
-        dst.mqtt.primary.user = toStdString(src.mqtt.primary.user);
-        dst.mqtt.primary.password = toStdString(src.mqtt.primary.password);
-        dst.mqtt.primary.protocol = toStdString(src.mqtt.primary.protocol);
-        dst.mqtt.primary.ttl = static_cast<int>(src.mqtt.primary.ttl);
-
-        dst.mqtt.secondary.host = toStdString(src.mqtt.secondary.host);
-        dst.mqtt.secondary.port = static_cast<int>(src.mqtt.secondary.port);
-        dst.mqtt.secondary.user = toStdString(src.mqtt.secondary.user);
-        dst.mqtt.secondary.password = toStdString(src.mqtt.secondary.password);
-        dst.mqtt.secondary.protocol = toStdString(src.mqtt.secondary.protocol);
-        dst.mqtt.secondary.ttl = static_cast<int>(src.mqtt.secondary.ttl);
-
-        dst.mqtt.announce_topic = toStdString(src.mqtt.announce_topic);
-        dst.mqtt.command_topic = toStdString(src.mqtt.command_topic);
-        dst.mqtt.notify_topic = toStdString(src.mqtt.notify_topic);
-        dst.mqtt.profile = toStdString(src.mqtt.profile);
-        if (dst.mqtt.profile.empty())
-        {
-            dst.mqtt.profile = "primary";
-        }
-
-        dst.firmware.url = toStdString(src.firmware.url);
-        dst.firmware.manifest = resolveFirmwareManifest(toStdString(src.firmware.manifest));
-        dst.firmware.verify_sha256 = (src.firmware.verify_sha256 != 0);
-        dst.firmware.update = toStdString(src.firmware.update);
-
-        dst.wifi.ssid = toStdString(src.wifi.ssid);
-        dst.wifi.password = toStdString(src.wifi.password);
-
-#ifdef IOTSMARTSYS_API_URL
-        dst.api.url = IOTSMARTSYS_API_URL;
-#else
-        dst.api.url = toStdString(src.api.url);
-#endif
-        dst.api.key = toStdString(src.api.key);
-        dst.api.basic_auth = toStdString(src.api.basic_auth);
-
-        switch (src.logLevel)
-        {
-        case 0:
-            dst.logLevel = iotsmartsys::core::LogLevel::Error;
-            break;
-        case 1:
-            dst.logLevel = iotsmartsys::core::LogLevel::Warn;
-            break;
-        case 2:
-            dst.logLevel = iotsmartsys::core::LogLevel::Info;
-            break;
-        case 3:
-            dst.logLevel = iotsmartsys::core::LogLevel::Debug;
-            break;
-        case 4:
-            dst.logLevel = iotsmartsys::core::LogLevel::Trace;
-            break;
-        default:
-            dst.logLevel = iotsmartsys::core::LogLevel::Error;
-            break;
-        }
-    }
-
-    static void fromLegacyStoredV5(const LegacyStoredSettingsV5 &src, core::settings::Settings &dst)
-    {
-        const auto toStdString = [](const char *value) -> std::string
-        {
-            return (value && *value) ? std::string(value) : std::string();
-        };
-
-        dst.in_config_mode = (src.in_config_mode != 0);
-        dst.device_registered = (src.device_registered != 0);
-
-        dst.mqtt.primary.host = toStdString(src.mqtt.primary.host);
-        dst.mqtt.primary.port = static_cast<int>(src.mqtt.primary.port);
-        dst.mqtt.primary.user = toStdString(src.mqtt.primary.user);
-        dst.mqtt.primary.password = toStdString(src.mqtt.primary.password);
-        dst.mqtt.primary.protocol = toStdString(src.mqtt.primary.protocol);
-        dst.mqtt.primary.ttl = static_cast<int>(src.mqtt.primary.ttl);
-
-        dst.mqtt.secondary.host = toStdString(src.mqtt.secondary.host);
-        dst.mqtt.secondary.port = static_cast<int>(src.mqtt.secondary.port);
-        dst.mqtt.secondary.user = toStdString(src.mqtt.secondary.user);
-        dst.mqtt.secondary.password = toStdString(src.mqtt.secondary.password);
-        dst.mqtt.secondary.protocol = toStdString(src.mqtt.secondary.protocol);
-        dst.mqtt.secondary.ttl = static_cast<int>(src.mqtt.secondary.ttl);
-
-        dst.mqtt.tertiary.host = toStdString(src.mqtt.tertiary.host);
-        dst.mqtt.tertiary.port = static_cast<int>(src.mqtt.tertiary.port);
-        dst.mqtt.tertiary.user = toStdString(src.mqtt.tertiary.user);
-        dst.mqtt.tertiary.password = toStdString(src.mqtt.tertiary.password);
-        dst.mqtt.tertiary.protocol = toStdString(src.mqtt.tertiary.protocol);
-        dst.mqtt.tertiary.ttl = static_cast<int>(src.mqtt.tertiary.ttl);
-
-        dst.mqtt.announce_topic = toStdString(src.mqtt.announce_topic);
-        dst.mqtt.command_topic = toStdString(src.mqtt.command_topic);
-        dst.mqtt.notify_topic = toStdString(src.mqtt.notify_topic);
-        dst.mqtt.profile = toStdString(src.mqtt.profile);
-        if (dst.mqtt.profile.empty())
-        {
-            dst.mqtt.profile = "primary";
-        }
-
-        dst.firmware.url = toStdString(src.firmware.url);
-        dst.firmware.manifest = resolveFirmwareManifest(toStdString(src.firmware.manifest));
-        dst.firmware.verify_sha256 = (src.firmware.verify_sha256 != 0);
-        dst.firmware.update = toStdString(src.firmware.update);
-
-        dst.wifi.ssid = toStdString(src.wifi.ssid);
-        dst.wifi.password = toStdString(src.wifi.password);
-        dst.wifi.primary.ssid = dst.wifi.ssid;
-        dst.wifi.primary.password = dst.wifi.password;
-        dst.wifi.profile = "primary";
-
-#ifdef IOTSMARTSYS_API_URL
-        dst.api.url = IOTSMARTSYS_API_URL;
-#else
-        dst.api.url = toStdString(src.api.url);
-#endif
-        dst.api.key = toStdString(src.api.key);
-        dst.api.basic_auth = toStdString(src.api.basic_auth);
-
-        switch (src.logLevel)
-        {
-        case 0:
-            dst.logLevel = iotsmartsys::core::LogLevel::Error;
-            break;
-        case 1:
-            dst.logLevel = iotsmartsys::core::LogLevel::Warn;
-            break;
-        case 2:
-            dst.logLevel = iotsmartsys::core::LogLevel::Info;
-            break;
-        case 3:
-            dst.logLevel = iotsmartsys::core::LogLevel::Debug;
-            break;
-        case 4:
-            dst.logLevel = iotsmartsys::core::LogLevel::Trace;
-            break;
-        default:
-            dst.logLevel = iotsmartsys::core::LogLevel::Error;
-            break;
-        }
-    }
-
-    static void fromLegacyStoredV6(const LegacyStoredSettingsV6 &src, core::settings::Settings &dst)
-    {
-        const auto toStdString = [](const char *value) -> std::string
-        {
-            return (value && *value) ? std::string(value) : std::string();
-        };
-
-        dst.in_config_mode = (src.in_config_mode != 0);
-        dst.device_registered = (src.device_registered != 0);
-
-        dst.mqtt.primary.host = toStdString(src.mqtt.primary.host);
-        dst.mqtt.primary.port = static_cast<int>(src.mqtt.primary.port);
-        dst.mqtt.primary.user = toStdString(src.mqtt.primary.user);
-        dst.mqtt.primary.password = toStdString(src.mqtt.primary.password);
-        dst.mqtt.primary.protocol = toStdString(src.mqtt.primary.protocol);
-        dst.mqtt.primary.ttl = static_cast<int>(src.mqtt.primary.ttl);
-
-        dst.mqtt.secondary.host = toStdString(src.mqtt.secondary.host);
-        dst.mqtt.secondary.port = static_cast<int>(src.mqtt.secondary.port);
-        dst.mqtt.secondary.user = toStdString(src.mqtt.secondary.user);
-        dst.mqtt.secondary.password = toStdString(src.mqtt.secondary.password);
-        dst.mqtt.secondary.protocol = toStdString(src.mqtt.secondary.protocol);
-        dst.mqtt.secondary.ttl = static_cast<int>(src.mqtt.secondary.ttl);
-
-        dst.mqtt.tertiary.host = toStdString(src.mqtt.tertiary.host);
-        dst.mqtt.tertiary.port = static_cast<int>(src.mqtt.tertiary.port);
-        dst.mqtt.tertiary.user = toStdString(src.mqtt.tertiary.user);
-        dst.mqtt.tertiary.password = toStdString(src.mqtt.tertiary.password);
-        dst.mqtt.tertiary.protocol = toStdString(src.mqtt.tertiary.protocol);
-        dst.mqtt.tertiary.ttl = static_cast<int>(src.mqtt.tertiary.ttl);
-
-        dst.mqtt.announce_topic = toStdString(src.mqtt.announce_topic);
-        dst.mqtt.command_topic = toStdString(src.mqtt.command_topic);
-        dst.mqtt.notify_topic = toStdString(src.mqtt.notify_topic);
-        dst.mqtt.profile = toStdString(src.mqtt.profile);
-        if (dst.mqtt.profile.empty())
-        {
-            dst.mqtt.profile = "primary";
-        }
-
-        dst.firmware.url = toStdString(src.firmware.url);
-        dst.firmware.manifest = resolveFirmwareManifest(toStdString(src.firmware.manifest));
-        dst.firmware.verify_sha256 = (src.firmware.verify_sha256 != 0);
-        dst.firmware.update = toStdString(src.firmware.update);
-
-        dst.wifi.primary.ssid = toStdString(src.wifi.primary_ssid);
-        dst.wifi.primary.password = toStdString(src.wifi.primary_password);
-        dst.wifi.secondary.ssid = toStdString(src.wifi.secondary_ssid);
-        dst.wifi.secondary.password = toStdString(src.wifi.secondary_password);
-        dst.wifi.tertiary.ssid = toStdString(src.wifi.tertiary_ssid);
-        dst.wifi.tertiary.password = toStdString(src.wifi.tertiary_password);
-        dst.wifi.profile = toStdString(src.wifi.profile);
-        dst.wifi.ssid = toStdString(src.wifi.ssid);
-        dst.wifi.password = toStdString(src.wifi.password);
-        dst.wifi.syncSelectedLegacyFields();
-
-#ifdef IOTSMARTSYS_API_URL
-        dst.api.url = IOTSMARTSYS_API_URL;
-#else
-        dst.api.url = toStdString(src.api.url);
-#endif
-        dst.api.key = toStdString(src.api.key);
-        dst.api.basic_auth = toStdString(src.api.basic_auth);
-
-        switch (src.logLevel)
-        {
-        case 0:
-            dst.logLevel = iotsmartsys::core::LogLevel::Error;
-            break;
-        case 1:
-            dst.logLevel = iotsmartsys::core::LogLevel::Warn;
-            break;
-        case 2:
-            dst.logLevel = iotsmartsys::core::LogLevel::Info;
-            break;
-        case 3:
-            dst.logLevel = iotsmartsys::core::LogLevel::Debug;
-            break;
-        case 4:
-            dst.logLevel = iotsmartsys::core::LogLevel::Trace;
-            break;
-        default:
-            dst.logLevel = iotsmartsys::core::LogLevel::Error;
-            break;
-        }
-    }
-
-    void EspIdfNvsSettingsProvider::toStored(const core::settings::Settings &src, StoredSettings &dst, const StoredSettings *existing)
-    {
-
-        auto &logger = *iotsmartsys::core::ServiceProvider::instance().logger();
-        if (existing)
-        {
-            dst = *existing;
-        }
-        else
-        {
-            std::memset(&dst, 0, sizeof(dst));
-        }
-
-        dst.version = STORAGE_VERSION;
         dst.in_config_mode = src.in_config_mode ? 1 : 0;
         dst.device_registered = src.device_registered ? 1 : 0;
         dst.logLevel = static_cast<int>(src.logLevel);
@@ -744,15 +366,7 @@ namespace iotsmartsys::platform::espressif
         normalizedWifi.syncSelectedLegacyFields();
         if (normalizedWifi.isValid())
         {
-            copyStr(dst.wifi.primary_ssid, sizeof(dst.wifi.primary_ssid), normalizedWifi.primary.ssid);
-            copyStr(dst.wifi.primary_password, sizeof(dst.wifi.primary_password), normalizedWifi.primary.password);
-            copyStr(dst.wifi.secondary_ssid, sizeof(dst.wifi.secondary_ssid), normalizedWifi.secondary.ssid);
-            copyStr(dst.wifi.secondary_password, sizeof(dst.wifi.secondary_password), normalizedWifi.secondary.password);
-            copyStr(dst.wifi.tertiary_ssid, sizeof(dst.wifi.tertiary_ssid), normalizedWifi.tertiary.ssid);
-            copyStr(dst.wifi.tertiary_password, sizeof(dst.wifi.tertiary_password), normalizedWifi.tertiary.password);
-            copyStr(dst.wifi.profile, sizeof(dst.wifi.profile), normalizedWifi.profile.empty() ? std::string("primary") : normalizedWifi.profile);
-            copyStr(dst.wifi.ssid, sizeof(dst.wifi.ssid), normalizedWifi.ssid);
-            copyStr(dst.wifi.password, sizeof(dst.wifi.password), normalizedWifi.password);
+            storeWifi(normalizedWifi, dst.wifi);
         }
 
         // api
@@ -764,9 +378,21 @@ namespace iotsmartsys::platform::espressif
         }
     }
 
+    void EspIdfNvsSettingsProvider::storeWifi(const core::settings::WifiConfig &wifi, StoredWifiConfig &out)
+    {
+        copyStr(out.primary_ssid, sizeof(out.primary_ssid), wifi.primary.ssid);
+        copyStr(out.primary_password, sizeof(out.primary_password), wifi.primary.password);
+        copyStr(out.secondary_ssid, sizeof(out.secondary_ssid), wifi.secondary.ssid);
+        copyStr(out.secondary_password, sizeof(out.secondary_password), wifi.secondary.password);
+        copyStr(out.tertiary_ssid, sizeof(out.tertiary_ssid), wifi.tertiary.ssid);
+        copyStr(out.tertiary_password, sizeof(out.tertiary_password), wifi.tertiary.password);
+        copyStr(out.profile, sizeof(out.profile), wifi.profile.empty() ? "primary" : wifi.profile);
+        copyStr(out.ssid, sizeof(out.ssid), wifi.ssid);
+        copyStr(out.password, sizeof(out.password), wifi.password);
+    }
+
     void EspIdfNvsSettingsProvider::fromStored(const StoredSettings &src, core::settings::Settings &dst)
     {
-        auto &logger = *iotsmartsys::core::ServiceProvider::instance().logger();
         dst.in_config_mode = (src.in_config_mode != 0);
         dst.device_registered = (src.device_registered != 0);
         if (src.collect_interval_metrics > 0)
@@ -803,7 +429,7 @@ namespace iotsmartsys::platform::espressif
         dst.mqtt.command_topic = toString(src.mqtt.command_topic);
         dst.mqtt.notify_topic = toString(src.mqtt.notify_topic);
         dst.mqtt.profile = toString(src.mqtt.profile);
-        if (dst.mqtt.profile.empty())
+        if (src.version != 3 && dst.mqtt.profile.empty())
         {
             dst.mqtt.profile = "primary";
         }
@@ -813,7 +439,6 @@ namespace iotsmartsys::platform::espressif
         dst.firmware.manifest = resolveFirmwareManifest(toString(src.firmware.manifest));
         dst.firmware.verify_sha256 = (src.firmware.verify_sha256 != 0);
         dst.firmware.update = toString(src.firmware.update);
-        dst.firmware.update = src.firmware.update;
 
         // wifi
         dst.wifi.primary.ssid = toString(src.wifi.primary_ssid);
@@ -825,7 +450,10 @@ namespace iotsmartsys::platform::espressif
         dst.wifi.profile = toString(src.wifi.profile);
         dst.wifi.ssid = toString(src.wifi.ssid);
         dst.wifi.password = toString(src.wifi.password);
-        dst.wifi.syncSelectedLegacyFields();
+        if (src.version >= 6)
+        {
+            dst.wifi.syncSelectedLegacyFields();
+        }
 
 // api
 #ifdef IOTSMARTSYS_API_URL
@@ -860,321 +488,196 @@ namespace iotsmartsys::platform::espressif
         ensureClientId(dst);
     }
 
+    template <typename Legacy, typename Stored>
+    static StateResult readLegacy(nvs_handle_t handle, const char *key, Stored &out,
+                                  std::uint32_t firstVersion, std::uint32_t lastVersion)
+    {
+        std::unique_ptr<Legacy> legacy(new (std::nothrow) Legacy{});
+        if (!legacy)
+        {
+            return StateResult::NoMem;
+        }
+        std::size_t size = sizeof(Legacy);
+        const esp_err_t err = nvs_get_blob(handle, key, legacy.get(), &size);
+        if (err != ESP_OK)
+        {
+            return map_esp_err(err);
+        }
+        if (size != sizeof(Legacy) || legacy->version < firstVersion || legacy->version > lastVersion)
+        {
+            return StateResult::StorageVersionMismatch;
+        }
+        importLegacy(*legacy, out);
+        return StateResult::Ok;
+    }
+
+    StateResult EspIdfNvsSettingsProvider::readStored(nvs_handle_t handle, StoredSettings &out)
+    {
+        static_assert(sizeof(StoredMqttConfig) == 528);
+        static_assert(sizeof(StoredSettings) == 3244);
+        std::size_t size = 0;
+        const esp_err_t err = nvs_get_blob(handle, NVS_KEY, nullptr, &size);
+        if (err != ESP_OK)
+        {
+            return map_esp_err(err);
+        }
+
+        switch (size)
+        {
+        case sizeof(StoredSettings):
+        {
+            const esp_err_t readErr = nvs_get_blob(handle, NVS_KEY, &out, &size);
+            if (readErr != ESP_OK)
+            {
+                return map_esp_err(readErr);
+            }
+            return (size == sizeof(out) && out.version == STORAGE_VERSION)
+                ? StateResult::Ok : StateResult::StorageVersionMismatch;
+        }
+        case sizeof(LegacySettingsV7):
+            return readLegacy<LegacySettingsV7>(handle, NVS_KEY, out, 7, 7);
+        case sizeof(LegacySettingsV6):
+            return readLegacy<LegacySettingsV6>(handle, NVS_KEY, out, 6, 6);
+        case sizeof(LegacySettingsV5):
+            return readLegacy<LegacySettingsV5>(handle, NVS_KEY, out, 5, 5);
+        case sizeof(LegacySettingsV3V4):
+            return readLegacy<LegacySettingsV3V4>(handle, NVS_KEY, out, 3, 4);
+        default:
+            return StateResult::StorageVersionMismatch;
+        }
+    }
+
     bool EspIdfNvsSettingsProvider::exists()
     {
         if (ensureNvsInit() != ESP_OK)
+        {
             return false;
-
-        nvs_handle_t h;
-        if (nvs_open(NVS_NAMESPACE, NVS_READONLY, &h) != ESP_OK)
+        }
+        nvs_handle_t handle;
+        if (nvs_open(NVS_NAMESPACE, NVS_READONLY, &handle) != ESP_OK)
+        {
             return false;
-
-        size_t required = 0;
-        esp_err_t err = nvs_get_blob(h, NVS_KEY, nullptr, &required);
-        nvs_close(h);
-
-        return (err == ESP_OK &&
-                (required == sizeof(StoredSettings) ||
-                 required == sizeof(LegacyStoredSettingsV6) ||
-                 required == sizeof(LegacyStoredSettingsV5) ||
-                 required == sizeof(LegacyStoredSettingsV4) ||
-                 required == sizeof(LegacyStoredSettingsV3)));
+        }
+        std::size_t size = 0;
+        const esp_err_t err = nvs_get_blob(handle, NVS_KEY, nullptr, &size);
+        nvs_close(handle);
+        return err == ESP_OK &&
+               (size == sizeof(StoredSettings) || size == sizeof(LegacySettingsV7) ||
+                size == sizeof(LegacySettingsV6) || size == sizeof(LegacySettingsV5) ||
+                size == sizeof(LegacySettingsV3V4));
     }
-    iotsmartsys::core::common::StateResult EspIdfNvsSettingsProvider::load(core::settings::Settings &out)
+
+    StateResult EspIdfNvsSettingsProvider::load(core::settings::Settings &out)
     {
         esp_err_t err = ensureNvsInit();
         if (err != ESP_OK)
+        {
             return map_esp_err(err);
-
-        nvs_handle_t h;
-        err = nvs_open(NVS_NAMESPACE, NVS_READONLY, &h);
+        }
+        std::unique_ptr<StoredSettings> stored(new (std::nothrow) StoredSettings{});
+        if (!stored)
+        {
+            return StateResult::NoMem;
+        }
+        nvs_handle_t handle;
+        err = nvs_open(NVS_NAMESPACE, NVS_READONLY, &handle);
         if (err != ESP_OK)
+        {
             return map_esp_err(err);
-
-        size_t required = 0;
-        err = nvs_get_blob(h, NVS_KEY, nullptr, &required);
-        if (err != ESP_OK)
-        {
-            nvs_close(h);
-            return map_esp_err(err); // ESP_ERR_NVS_NOT_FOUND etc.
         }
-
-        if (required != sizeof(StoredSettings) &&
-            required != sizeof(LegacyStoredSettingsV6) &&
-            required != sizeof(LegacyStoredSettingsV5) &&
-            required != sizeof(LegacyStoredSettingsV4) &&
-            required != sizeof(LegacyStoredSettingsV3))
+        const StateResult result = readStored(handle, *stored);
+        nvs_close(handle);
+        if (result == StateResult::Ok)
         {
-            nvs_close(h);
-            return iotsmartsys::core::common::StateResult::StorageReadFail;
-        }
-
-        if (required == sizeof(StoredSettings))
-        {
-            StoredSettings stored{};
-            err = nvs_get_blob(h, NVS_KEY, &stored, &required);
-            nvs_close(h);
-            if (err != ESP_OK)
-                return map_esp_err(err);
-
-            if (stored.version != STORAGE_VERSION)
-                return iotsmartsys::core::common::StateResult::StorageVersionMismatch;
-
-            fromStored(stored, out);
+            fromStored(*stored, out);
             applyCompiledWifiOverride(out);
-            return iotsmartsys::core::common::StateResult::Ok;
         }
-
-        if (required == sizeof(LegacyStoredSettingsV6))
-        {
-            LegacyStoredSettingsV6 legacy{};
-            err = nvs_get_blob(h, NVS_KEY, &legacy, &required);
-            nvs_close(h);
-            if (err != ESP_OK)
-                return map_esp_err(err);
-
-            if (legacy.version != 6)
-                return iotsmartsys::core::common::StateResult::StorageVersionMismatch;
-
-            fromLegacyStoredV6(legacy, out);
-            ensureClientId(out);
-            applyCompiledWifiOverride(out);
-            return iotsmartsys::core::common::StateResult::Ok;
-        }
-
-        if (required == sizeof(LegacyStoredSettingsV5))
-        {
-            LegacyStoredSettingsV5 legacy{};
-            err = nvs_get_blob(h, NVS_KEY, &legacy, &required);
-            nvs_close(h);
-            if (err != ESP_OK)
-                return map_esp_err(err);
-
-            if (legacy.version != 5)
-                return iotsmartsys::core::common::StateResult::StorageVersionMismatch;
-
-            fromLegacyStoredV5(legacy, out);
-            ensureClientId(out);
-            applyCompiledWifiOverride(out);
-            return iotsmartsys::core::common::StateResult::Ok;
-        }
-
-        if (required == sizeof(LegacyStoredSettingsV4))
-        {
-            LegacyStoredSettingsV4 legacy{};
-            err = nvs_get_blob(h, NVS_KEY, &legacy, &required);
-            nvs_close(h);
-            if (err != ESP_OK)
-                return map_esp_err(err);
-
-            if (legacy.version != 4)
-                return iotsmartsys::core::common::StateResult::StorageVersionMismatch;
-
-            fromLegacyStoredV4(legacy, out);
-            ensureClientId(out);
-            applyCompiledWifiOverride(out);
-            return iotsmartsys::core::common::StateResult::Ok;
-        }
-
-        LegacyStoredSettingsV3 legacy{};
-        err = nvs_get_blob(h, NVS_KEY, &legacy, &required);
-        nvs_close(h);
-        if (err != ESP_OK)
-            return map_esp_err(err);
-
-        if (legacy.version != 3)
-            return iotsmartsys::core::common::StateResult::StorageVersionMismatch;
-
-        fromLegacyStoredV3(legacy, out);
-        ensureClientId(out);
-        applyCompiledWifiOverride(out);
-        return iotsmartsys::core::common::StateResult::Ok;
+        return result;
     }
 
-    iotsmartsys::core::common::StateResult EspIdfNvsSettingsProvider::save(const core::settings::Settings &settings)
+    StateResult EspIdfNvsSettingsProvider::writeStored(nvs_handle_t handle, StoredSettings &settings)
     {
-        // _logger->info("EspIdfNvsSettingsProvider", "port mqtt: %d", settings.mqtt.primary.port);
-        // _logger->info("EspIdfNvsSettingsProvider", "firmware update method: %s", settings.firmware.update.c_str());
-
-        // _logger->info("EspIdfNvsSettingsProvider", "save() called");
-        esp_err_t err = ensureNvsInit();
-        if (err != ESP_OK)
+        settings.version = STORAGE_VERSION;
+        esp_err_t err = nvs_set_blob(handle, NVS_KEY, &settings, sizeof(settings));
+        if (err == ESP_OK)
         {
-            // _logger->error("EspIdfNvsSettingsProvider", "nvs init failed: %d", (int)err);
-            return map_esp_err(err);
+            err = nvs_commit(handle);
         }
-
-        // Open NVS first so we can optionally preserve some fields (e.g., WiFi)
-        nvs_handle_t h;
-        err = nvs_open(NVS_NAMESPACE, NVS_READWRITE, &h);
-        if (err != ESP_OK)
-        {
-            // _logger->error("EspIdfNvsSettingsProvider", "nvs open failed: %d", (int)err);
-            return map_esp_err(err);
-        }
-
-        // Read current stored blob (if any). We'll preserve WiFi if the incoming settings doesn't include it.
-        StoredSettings *existing = new StoredSettings();
-        bool hasExisting = false;
-        {
-            size_t required = sizeof(StoredSettings);
-            esp_err_t rerr = nvs_get_blob(h, NVS_KEY, existing, &required);
-            if (rerr == ESP_OK && required == sizeof(StoredSettings) && existing->version == STORAGE_VERSION)
-            {
-                hasExisting = true;
-            }
-        }
-
-        StoredSettings *stored = new StoredSettings();
-        toStored(settings, *stored, hasExisting ? existing : nullptr);
-
-        err = nvs_set_blob(h, NVS_KEY, stored, sizeof(*stored));
-        if (err != ESP_OK)
-        {
-            // _logger->error("EspIdfNvsSettingsProvider", "nvs set_blob failed: %d", (int)err);
-            delete existing;
-            delete stored;
-            nvs_close(h);
-            return map_esp_err(err);
-        }
-        // _logger->info("EspIdfNvsSettingsProvider", "nvs set_blob succeeded, committing...");
-        err = nvs_commit(h);
-        if (err != ESP_OK)
-        {
-            // _logger->error("EspIdfNvsSettingsProvider", "nvs commit failed: %d", (int)err);
-        }
-        else
-        {
-            // _logger->info("EspIdfNvsSettingsProvider", "nvs commit succeeded");
-        }
-        delete existing;
-        delete stored;
-        nvs_close(h);
         return map_esp_err(err);
     }
 
-    iotsmartsys::core::common::StateResult EspIdfNvsSettingsProvider::saveWiFiOnly(const core::settings::WifiConfig &wifi)
+    StateResult EspIdfNvsSettingsProvider::save(const core::settings::Settings &settings)
     {
+        esp_err_t err = ensureNvsInit();
+        if (err != ESP_OK)
+        {
+            return map_esp_err(err);
+        }
+        std::unique_ptr<StoredSettings> stored(new (std::nothrow) StoredSettings{});
+        if (!stored)
+        {
+            return StateResult::NoMem;
+        }
+        nvs_handle_t handle;
+        err = nvs_open(NVS_NAMESPACE, NVS_READWRITE, &handle);
+        if (err != ESP_OK)
+        {
+            return map_esp_err(err);
+        }
 
+        StateResult result = readStored(handle, *stored);
+        if (result == StateResult::NotFound || result == StateResult::StorageVersionMismatch)
+        {
+            std::memset(stored.get(), 0, sizeof(*stored));
+            result = StateResult::Ok;
+        }
+        if (result == StateResult::Ok)
+        {
+            toStored(settings, *stored);
+            result = writeStored(handle, *stored);
+        }
+        nvs_close(handle);
+        return result;
+    }
+
+    StateResult EspIdfNvsSettingsProvider::saveWiFiOnly(const core::settings::WifiConfig &wifi)
+    {
         core::settings::WifiConfig normalizedWifi = wifi;
         normalizedWifi.syncSelectedLegacyFields();
         if (!normalizedWifi.isValid())
         {
-            // _logger->warn("EspIdfNvsSettingsProvider", "saveWiFiOnly: ignoring empty WiFi config (ssid/password not provided)");
             return StateResult::InvalidArg;
         }
-
         esp_err_t err = ensureNvsInit();
         if (err != ESP_OK)
         {
-            // _logger->error("EspIdfNvsSettingsProvider", "nvs init failed: %d", (int)err);
             return map_esp_err(err);
         }
-
-        nvs_handle_t h;
-        err = nvs_open(NVS_NAMESPACE, NVS_READWRITE, &h);
+        std::unique_ptr<StoredSettings> stored(new (std::nothrow) StoredSettings{});
+        if (!stored)
+        {
+            return StateResult::NoMem;
+        }
+        nvs_handle_t handle;
+        err = nvs_open(NVS_NAMESPACE, NVS_READWRITE, &handle);
         if (err != ESP_OK)
         {
-            // _logger->error("EspIdfNvsSettingsProvider", "nvs open failed: %d", (int)err);
             return map_esp_err(err);
         }
 
-        // Load existing settings (if present). If not present, create a fresh StoredSettings
-        // so we can persist WiFi-only fields on first boot. Use heap allocation to avoid
-        // exhausting the FreeRTOS task stack.
-        StoredSettings *stored = new StoredSettings();
-        size_t required = 0;
-        err = nvs_get_blob(h, NVS_KEY, nullptr, &required);
-        if (err == ESP_OK && required == sizeof(StoredSettings))
+        StateResult result = readStored(handle, *stored);
+        if (result == StateResult::NotFound || result == StateResult::StorageVersionMismatch)
         {
-            err = nvs_get_blob(h, NVS_KEY, stored, &required);
-            if (err != ESP_OK || stored->version != STORAGE_VERSION)
-            {
-                std::memset(stored, 0, sizeof(*stored));
-                stored->version = STORAGE_VERSION;
-            }
+            std::memset(stored.get(), 0, sizeof(*stored));
+            result = StateResult::Ok;
         }
-        else if (err == ESP_OK && required == sizeof(LegacyStoredSettingsV6))
+        if (result == StateResult::Ok)
         {
-            LegacyStoredSettingsV6 legacy{};
-            err = nvs_get_blob(h, NVS_KEY, &legacy, &required);
-            if (err == ESP_OK && legacy.version == 6)
-            {
-                core::settings::Settings migrated{};
-                fromLegacyStoredV6(legacy, migrated);
-                toStored(migrated, *stored, nullptr);
-            }
-            else
-            {
-                std::memset(stored, 0, sizeof(*stored));
-                stored->version = STORAGE_VERSION;
-            }
+            storeWifi(normalizedWifi, stored->wifi);
+            result = writeStored(handle, *stored);
         }
-        else
-        {
-            // No existing blob or invalid size: create a new default-stored object.
-
-            std::memset(stored, 0, sizeof(*stored));
-            stored->version = STORAGE_VERSION;
-            // continue — we'll set wifi fields below and persist the new blob
-        }
-
-        // Update only WiFi settings
-        copyStr(stored->wifi.primary_ssid, sizeof(stored->wifi.primary_ssid), normalizedWifi.primary.ssid);
-        copyStr(stored->wifi.primary_password, sizeof(stored->wifi.primary_password), normalizedWifi.primary.password);
-        copyStr(stored->wifi.secondary_ssid, sizeof(stored->wifi.secondary_ssid), normalizedWifi.secondary.ssid);
-        copyStr(stored->wifi.secondary_password, sizeof(stored->wifi.secondary_password), normalizedWifi.secondary.password);
-        copyStr(stored->wifi.tertiary_ssid, sizeof(stored->wifi.tertiary_ssid), normalizedWifi.tertiary.ssid);
-        copyStr(stored->wifi.tertiary_password, sizeof(stored->wifi.tertiary_password), normalizedWifi.tertiary.password);
-        copyStr(stored->wifi.profile, sizeof(stored->wifi.profile), normalizedWifi.profile.empty() ? std::string("primary") : normalizedWifi.profile);
-        copyStr(stored->wifi.ssid, sizeof(stored->wifi.ssid), normalizedWifi.ssid);
-        // Never log passwords; optionally log only length for diagnostics (removed debug logs)
-
-        copyStr(stored->wifi.password, sizeof(stored->wifi.password), normalizedWifi.password);
-
-        // Debug: show what we'll write for WiFi (without password content)
-
-        // Save back
-        err = nvs_set_blob(h, NVS_KEY, stored, sizeof(*stored));
-        if (err != ESP_OK)
-        {
-            // _logger->error("EspIdfNvsSettingsProvider", "nvs set_blob failed: %d", (int)err);
-            delete stored;
-            nvs_close(h);
-            return map_esp_err(err);
-        }
-
-        err = nvs_commit(h);
-
-        // Read-back verification (diagnostic): re-open and read blob to ensure WiFi was persisted
-        if (err == ESP_OK)
-        {
-            nvs_handle_t hr;
-            esp_err_t rerr = nvs_open(NVS_NAMESPACE, NVS_READONLY, &hr);
-            if (rerr == ESP_OK)
-            {
-                StoredSettings *verify = new StoredSettings();
-                size_t vreq = sizeof(*verify);
-                rerr = nvs_get_blob(hr, NVS_KEY, verify, &vreq);
-                if (rerr == ESP_OK && vreq == sizeof(*verify))
-                {
-                }
-                else
-                {
-                    // _logger->warn("EspIdfNvsSettingsProvider", "Readback failed: err=%d vreq=%u", (int)rerr, (unsigned)vreq);
-                }
-                delete verify;
-                nvs_close(hr);
-            }
-            else
-            {
-                // _logger->warn("EspIdfNvsSettingsProvider", "Readback nvs_open failed: %d", (int)rerr);
-            }
-        }
-
-        delete stored;
-        nvs_close(h);
-        return map_esp_err(err);
+        nvs_close(handle);
+        return result;
     }
 
     iotsmartsys::core::common::StateResult EspIdfNvsSettingsProvider::erase()

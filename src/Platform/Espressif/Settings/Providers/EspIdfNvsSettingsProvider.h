@@ -31,7 +31,7 @@ namespace iotsmartsys::platform::espressif
         static constexpr const char *NVS_NAMESPACE = "iotsys";
         static constexpr const char *NVS_KEY = "settings";
 
-        static constexpr std::uint32_t STORAGE_VERSION = 7;
+        static constexpr std::uint32_t STORAGE_VERSION = 8;
 
         // --- POD storage model (persistível) ---
 
@@ -39,8 +39,8 @@ namespace iotsmartsys::platform::espressif
         {
             char host[128];
             std::int32_t port; // novo
-            char user[64];     // novo
-            char password[64];
+            char user[256];
+            char password[128];
             char protocol[8];
             std::int32_t ttl; // minutos (0 = desativado)
         };
@@ -99,8 +99,12 @@ namespace iotsmartsys::platform::espressif
         };
 
         // conversões
-        static void toStored(const core::settings::Settings &src, StoredSettings &dst, const StoredSettings *existing = nullptr);
+        static void toStored(const core::settings::Settings &src, StoredSettings &dst);
         static void fromStored(const StoredSettings &src, core::settings::Settings &dst);
+
+        static core::common::StateResult readStored(nvs_handle_t handle, StoredSettings &out);
+        static core::common::StateResult writeStored(nvs_handle_t handle, StoredSettings &settings);
+        static void storeWifi(const core::settings::WifiConfig &wifi, StoredWifiConfig &out);
 
         // helpers
         static void copyStr(char *dst, std::size_t dstSize, const std::string &src);
