@@ -24,6 +24,10 @@
 #define MCB01_BOOT_PIN ESP32_GPIO0
 
 /// LED pin definition for SmartSys MCB01 board
+// define LED_BUILTIN to the appropriate pin for the ESP32-S3 module
+#ifdef LED_BUILTIN
+#undef LED_BUILTIN
+#endif
 #define LED_BUILTIN SAFE_GPIO19 
 #define ITS_MCB01_LED_PIN SAFE_GPIO19 
 
