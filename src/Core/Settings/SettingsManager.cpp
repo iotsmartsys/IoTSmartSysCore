@@ -639,11 +639,9 @@ namespace iotsmartsys::core::settings
 
         _syncApiKeyBuffer = _current.api.key;
         _syncClientIdBuffer = (_current.clientId != nullptr) ? _current.clientId : "";
-        _syncAuthBuffer = _current.api.basic_auth;
 
         _syncHeaders[0] = {"x-api-key", _syncApiKeyBuffer.c_str()};
         _syncHeaders[1] = {"client_id", _syncClientIdBuffer.c_str()};
-        _syncHeaders[2] = {"Authorization", _syncAuthBuffer.c_str()};
         req.headers = _syncHeaders.data();
         req.headers_count = _syncHeaders.size();
 

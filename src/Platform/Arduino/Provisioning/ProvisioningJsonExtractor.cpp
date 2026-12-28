@@ -170,11 +170,12 @@ namespace iotsmartsys::core::provisioning
         if (!p || *p != '{')
             return false;
 
+        out.basicAuth = "";
+
         // Extract known fields (all optional except ssid which the caller validates)
         (void)tryExtractJsonStringField(trimmed, "ssid", out.ssid);
         (void)tryExtractJsonStringField(trimmed, "password", out.password);
         (void)tryExtractJsonStringField(trimmed, "device_api_key", out.deviceApiKey);
-        (void)tryExtractJsonStringField(trimmed, "basic_auth", out.basicAuth);
         (void)tryExtractJsonStringField(trimmed, "device_api_url", out.deviceApiUrl);
 
         iotsmartsys::platform::common::json::JsonPathExtractor ext(trimmed.c_str(), trimmed.length());
@@ -227,14 +228,12 @@ namespace iotsmartsys::core::provisioning
         }
 
         assignIfFound("api.key", out.deviceApiKey);
-        assignIfFound("api.basic_auth", out.basicAuth);
         assignIfFound("api.url", out.deviceApiUrl);
 
         // If we didn't find anything, consider invalid JSON for our expected shape
         if (out.ssid.length() == 0 &&
             out.password.length() == 0 &&
             out.deviceApiKey.length() == 0 &&
-            out.basicAuth.length() == 0 &&
             out.deviceApiUrl.length() == 0)
         {
             return false;

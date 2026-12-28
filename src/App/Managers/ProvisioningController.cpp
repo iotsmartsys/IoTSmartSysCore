@@ -46,7 +46,6 @@ namespace iotsmartsys::app
         }
         newSettings.api.url = cfg.deviceApiUrl ? cfg.deviceApiUrl : "";
         newSettings.api.key = cfg.deviceApiKey ? cfg.deviceApiKey : "";
-        newSettings.api.basic_auth = cfg.basicAuth ? cfg.basicAuth : "";
 
         if (!save || !save(newSettings))
         {

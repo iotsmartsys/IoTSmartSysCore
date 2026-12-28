@@ -324,7 +324,6 @@ namespace iotsmartsys::platform::espressif
     void EspIdfNvsSettingsProvider::toStored(const core::settings::Settings &src, StoredSettings &dst)
     {
         dst.in_config_mode = src.in_config_mode ? 1 : 0;
-        dst.device_registered = src.device_registered ? 1 : 0;
         dst.logLevel = static_cast<int>(src.logLevel);
         dst.collect_interval_metrics = static_cast<std::int32_t>(src.collect_interval_metrics);
 
@@ -374,7 +373,6 @@ namespace iotsmartsys::platform::espressif
         {
             copyStr(dst.api.url, sizeof(dst.api.url), src.api.url);
             copyStr(dst.api.key, sizeof(dst.api.key), src.api.key);
-            copyStr(dst.api.basic_auth, sizeof(dst.api.basic_auth), src.api.basic_auth);
         }
     }
 
@@ -394,7 +392,7 @@ namespace iotsmartsys::platform::espressif
     void EspIdfNvsSettingsProvider::fromStored(const StoredSettings &src, core::settings::Settings &dst)
     {
         dst.in_config_mode = (src.in_config_mode != 0);
-        dst.device_registered = (src.device_registered != 0);
+        dst.device_registered = false;
         if (src.collect_interval_metrics > 0)
         {
             dst.collect_interval_metrics = src.collect_interval_metrics;
@@ -463,7 +461,7 @@ namespace iotsmartsys::platform::espressif
 #endif
 
         dst.api.key = toString(src.api.key);
-        dst.api.basic_auth = toString(src.api.basic_auth);
+        dst.api.basic_auth.clear();
         switch (src.logLevel)
         {
         case 0:
@@ -598,6 +596,7 @@ namespace iotsmartsys::platform::espressif
     StateResult EspIdfNvsSettingsProvider::writeStored(nvs_handle_t handle, StoredSettings &settings)
     {
         settings.version = STORAGE_VERSION;
+        std::memset(settings.api.basic_auth, 0, sizeof(settings.api.basic_auth));
         esp_err_t err = nvs_set_blob(handle, NVS_KEY, &settings, sizeof(settings));
         if (err == ESP_OK)
         {

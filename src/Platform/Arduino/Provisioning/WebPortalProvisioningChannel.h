@@ -64,7 +64,6 @@ namespace iotsmartsys::core::provisioning
         std::string _wifiSsidStorage;
         std::string _wifiPasswordStorage;
         std::string _deviceApiKeyStorage;
-        std::string _basicAuthStorage;
         std::string _deviceApiUrlStorage;
         std::vector<std::string> _availableSsids;
 

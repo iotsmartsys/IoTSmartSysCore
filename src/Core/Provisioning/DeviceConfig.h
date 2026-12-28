@@ -28,7 +28,7 @@ namespace iotsmartsys::core::provisioning
         WifiCredentials wifi;
         const char *deviceApiUrl = nullptr;
         const char *deviceApiKey = nullptr;
-        const char *basicAuth = nullptr;
+        const char *basicAuth = nullptr; // Legacy member retained for source compatibility.
         ProvisioningSource source = ProvisioningSource::Unknown;
     };
 

@@ -414,7 +414,6 @@ namespace iotsmartsys::core::provisioning
             cfg.wifi.profile = _wifiProfileStorage.empty() ? nullptr : _wifiProfileStorage.c_str();
             cfg.deviceApiUrl = _deviceApiUrlStorage.empty() ? nullptr : _deviceApiUrlStorage.c_str();
             cfg.deviceApiKey = _deviceApiKeyStorage.empty() ? nullptr : _deviceApiKeyStorage.c_str();
-            cfg.basicAuth = _basicAuthStorage.empty() ? nullptr : _basicAuthStorage.c_str();
             cfg.source = ProvisioningSource::Ble;
 
             _configCb(cfg);
@@ -430,7 +429,6 @@ namespace iotsmartsys::core::provisioning
         _wifiProfileStorage.clear();
         _deviceApiUrlStorage.clear();
         _deviceApiKeyStorage.clear();
-        _basicAuthStorage.clear();
 
         if (!payload)
         {
@@ -454,7 +452,6 @@ namespace iotsmartsys::core::provisioning
                 _wifiProfileStorage = fields.wifiProfile.c_str();
                 _deviceApiUrlStorage = fields.deviceApiUrl.c_str();
                 _deviceApiKeyStorage = fields.deviceApiKey.c_str();
-                _basicAuthStorage = fields.basicAuth.c_str();
                 return;
             }
         }
@@ -481,7 +478,7 @@ namespace iotsmartsys::core::provisioning
         _wifiPasswordStorage = nextPart(p, pos);
         _deviceApiUrlStorage = nextPart(p, pos);
         _deviceApiKeyStorage = nextPart(p, pos);
-        _basicAuthStorage = nextPart(p, pos);
+        // The optional fifth legacy field is ignored.
         _wifiProfileStorage = "primary";
     }
 

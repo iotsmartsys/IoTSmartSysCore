@@ -204,8 +204,6 @@ namespace iotsmartsys::core::provisioning
         page += F("<input type='password' id='password' name='password' required>");
         page += F("<label for='device_api_key'>Device API Key</label>");
         page += F("<input type='text' id='device_api_key' name='device_api_key' required>");
-        page += F("<label for='basic_auth'>Basic Auth (user:pass)</label>");
-        page += F("<input type='text' id='basic_auth' name='basic_auth' required>");
         page += F("<button type='submit'>Salvar e continuar</button>");
         page += F("</form></div></body></html>");
         return page;
@@ -222,7 +220,6 @@ namespace iotsmartsys::core::provisioning
         String ssid;
         String password;
         String deviceApiKey;
-        String basicAuth;
         String device_api_url;
 
         // If the request body is JSON (iOS app), parse it from the raw body.
@@ -243,13 +240,11 @@ namespace iotsmartsys::core::provisioning
             ssid = fields.ssid;
             password = fields.password;
             deviceApiKey = fields.deviceApiKey;
-            basicAuth = fields.basicAuth;
             device_api_url = fields.deviceApiUrl;
 
            // _logger.info("[PortalConfig]", "ssid: %s", ssid.c_str());
            // _logger.info("[PortalConfig]", "password: %s", password.c_str());
            // _logger.info("[PortalConfig]", "device_api_key: %s", deviceApiKey.c_str());
-           // _logger.info("[PortalConfig]", "basic_auth: %s", basicAuth.c_str());
            // _logger.info("[PortalConfig]", "device_api_url: %s", device_api_url.c_str());
 
             if (ssid.isEmpty())
@@ -266,7 +261,6 @@ namespace iotsmartsys::core::provisioning
             password = _server.arg("password");
             deviceApiKey = _server.arg("device_api_key");
             device_api_url = _server.arg("device_api_url");
-            basicAuth = _server.arg("basic_auth");
 
             if (ssid.isEmpty())
             {
@@ -296,7 +290,6 @@ namespace iotsmartsys::core::provisioning
         _wifiPasswordStorage = password.c_str();
         _deviceApiKeyStorage = deviceApiKey.c_str();
         _deviceApiUrlStorage = device_api_url.c_str();
-        _basicAuthStorage = basicAuth.c_str();
 
         if (_configCb)
         {
@@ -305,7 +298,6 @@ namespace iotsmartsys::core::provisioning
             cfg.wifi.password = _wifiPasswordStorage.c_str();
             cfg.deviceApiKey = _deviceApiKeyStorage.empty() ? nullptr : _deviceApiKeyStorage.c_str();
             cfg.deviceApiUrl = _deviceApiUrlStorage.empty() ? nullptr : _deviceApiUrlStorage.c_str();
-            cfg.basicAuth = _basicAuthStorage.empty() ? nullptr : _basicAuthStorage.c_str();
             cfg.source = ProvisioningSource::WebPortal;
 
             _configCb(cfg);

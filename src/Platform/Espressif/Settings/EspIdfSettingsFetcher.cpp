@@ -7,6 +7,7 @@
 #include "Contracts/Connectivity/ConnectivityGate.h"
 
 #include <cstring>
+#include <strings.h>
 #include <algorithm>
 #include <ctime>
 #include <string>
@@ -354,6 +355,8 @@ namespace iotsmartsys::platform::espressif
     {
         esp_http_client_config_t cfg = {};
         cfg.url = url;
+        cfg.auth_type = HTTP_AUTH_TYPE_NONE;
+        cfg.max_authorization_retries = -1;
 
         const bool is_https = (url && (std::strncmp(url, "https://", 8) == 0));
         if (is_https)
@@ -414,10 +417,18 @@ namespace iotsmartsys::platform::espressif
         for (std::size_t i = 0; i < _req.headers_count; ++i)
         {
             const auto &h = _req.headers[i];
-            if (h.key && h.value)
+            if (!h.key || !h.value)
+                continue;
+
+            if (strcasecmp(h.key, "Authorization") == 0)
             {
-                esp_http_client_set_header(_client, h.key, h.value);
+                const char *scheme = h.value + std::strspn(h.value, " \t");
+                if (strncasecmp(scheme, "Basic", 5) == 0 &&
+                    (scheme[5] == ' ' || scheme[5] == '\t' || scheme[5] == '\0'))
+                    continue;
             }
+
+            esp_http_client_set_header(_client, h.key, h.value);
         }
 
         // perform (bloqueia só a task do fetcher)

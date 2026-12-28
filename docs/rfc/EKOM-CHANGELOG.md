@@ -12,7 +12,12 @@ publicação documental. A [análise de impacto](../reports/BASIC-AUTH-AND-DEVIC
 registra as dependências e a [análise formal](../reports/BASIC-AUTH-AND-DEVICE-REGISTRATION/2026-12-28T023354Z-0.2-0959eef5-eecd-41d8-8e7b-09f80fe3b4dc-implementability-analysis.md)
 classifica o recorte como `Ready`. A aceitação do GET com API Key sem
 Authorization permanece pendente de evidência na rota efetiva. A implementação
-aguarda ordem explícita.
+foi autorizada pelo Arquiteto sobre `fbf4481`. O [relatório de
+implementação](../reports/BASIC-AUTH-AND-DEVICE-REGISTRATION/2026-12-28T024100Z-0.2-8af63ebb-7085-4967-ab55-9ea29e0b09d7-implementation-report.md)
+registra builds, redução de tamanho e verificações automatizadas.
+A [revisão independente](../reports/BASIC-AUTH-AND-DEVICE-REGISTRATION/2026-12-28T024057Z-0.2-43d5b7df-7f87-4ca5-96eb-00550a4fb82f-review-report.md)
+registra a correção do achado BA-03 e o parecer sobre o delta. A transação
+segue aberta para homologação pelo Arquiteto.
 
 ## EKOM-CHG-0030 — Capacidade de armazenamento das credenciais MQTT
 

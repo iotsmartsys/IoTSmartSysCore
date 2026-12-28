@@ -101,6 +101,8 @@ namespace iotsmartsys::ota
                 }
                 else
                 {
+                    // HTTPClient can derive Basic credentials from URL userinfo.
+                    http.setAuthorization("");
                     int httpCode = http.GET();
                     _lastManifestHttpStatus = httpCode;
                     if (httpCode == HTTP_CODE_OK)
@@ -130,6 +132,8 @@ namespace iotsmartsys::ota
                 }
                 else
                 {
+                    // HTTPClient can derive Basic credentials from URL userinfo.
+                    http.setAuthorization("");
                     int httpCode = http.GET();
                     _lastManifestHttpStatus = httpCode;
                     if (httpCode == HTTP_CODE_OK)
@@ -260,6 +264,8 @@ namespace iotsmartsys::ota
             }
         }
 
+        // HTTPClient can derive Basic credentials from URL userinfo.
+        http.setAuthorization("");
         int httpCode = http.GET();
         if (httpCode != HTTP_CODE_OK)
         {

@@ -11,7 +11,7 @@ namespace iotsmartsys::core::settings
     struct Settings
     {
         bool in_config_mode{false};
-        bool device_registered{false};
+        bool device_registered{false}; // Legacy member retained for source compatibility.
         long collect_interval_metrics{60000}; // 60 seconds
 
         const char *clientId;
@@ -48,11 +48,6 @@ namespace iotsmartsys::core::settings
                 in_config_mode = other.in_config_mode;
                 _is_changed = true;
             }
-            if (!device_registered && other.device_registered)
-            {
-                device_registered = true;
-                _is_changed = true;
-            }
             if (logLevel != other.logLevel)
             {
                 logLevel = other.logLevel;
@@ -65,7 +60,9 @@ namespace iotsmartsys::core::settings
             }
             if (api.hasChanged(other.api) && other.api.isValid())
             {
-                api = other.api;
+                api.url = other.api.url;
+                api.key = other.api.key;
+                api.basic_auth.clear();
                 _is_changed = true;
             }
             if (firmware.hasChanged(other.firmware) && other.firmware.isValid())

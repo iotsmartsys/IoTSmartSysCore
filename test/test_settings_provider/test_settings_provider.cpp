@@ -267,9 +267,9 @@ namespace
         const auto &now = persisted.body;
         TEST_ASSERT_EQUAL_UINT32(8, persisted.version);
         TEST_ASSERT_EQUAL(original.configMode, persisted.configMode);
-        TEST_ASSERT_EQUAL(original.version >= 5, persisted.registered);
+        TEST_ASSERT_EQUAL(original.registered, persisted.registered);
         TEST_ASSERT_EQUAL(original.logLevel, persisted.logLevel);
-        TEST_ASSERT_EQUAL_INT(original.version == 7 ? 120000 : wifiOnly ? 0 : 60000, persisted.interval);
+        TEST_ASSERT_EQUAL_INT(original.version >= 7 ? 120000 : wifiOnly ? 0 : 60000, persisted.interval);
 
         std::size_t index = 0;
         for (const auto &broker : old.mqtt.broker)
@@ -292,7 +292,8 @@ namespace
         TEST_ASSERT_TRUE(std::strcmp(now.mqtt.profile, mqttProfile) == 0);
         TEST_ASSERT_TRUE(std::strcmp(now.api.url, old.api.url) == 0);
         TEST_ASSERT_TRUE(std::strcmp(now.api.key, old.api.key) == 0);
-        TEST_ASSERT_TRUE(std::strcmp(now.api.basicAuth, old.api.basicAuth) == 0);
+        const char clearedBasic[sizeof(now.api.basicAuth)]{};
+        TEST_ASSERT_EQUAL_MEMORY(clearedBasic, now.api.basicAuth, sizeof(clearedBasic));
         TEST_ASSERT_TRUE(std::strcmp(now.firmware.url, old.firmware.url) == 0);
         TEST_ASSERT_TRUE(std::strcmp(now.firmware.manifest, old.firmware.manifest) == 0);
         TEST_ASSERT_TRUE(std::strcmp(now.firmware.update, old.firmware.update) == 0);
@@ -304,7 +305,7 @@ namespace
             TEST_ASSERT_TRUE(std::strcmp(now.wifi.profiles[0].password, "fixture-updated-password") == 0);
             TEST_ASSERT_TRUE(std::strcmp(now.wifi.profile, "primary") == 0);
         }
-        else if constexpr (std::is_same<Fixture, V6>::value || std::is_same<Fixture, V7>::value)
+        else if constexpr (!std::is_same<Fixture, V3V4>::value && !std::is_same<Fixture, V5>::value)
         {
             TEST_ASSERT_TRUE(std::memcmp(now.wifi.profiles, old.wifi.profiles, sizeof(old.wifi.profiles)) == 0);
             TEST_ASSERT_TRUE(std::strcmp(now.wifi.profile, old.wifi.profile) == 0);
@@ -321,7 +322,6 @@ namespace
     {
         const std::size_t brokerCount = sizeof(original.body.mqtt.broker) / sizeof(original.body.mqtt.broker[0]);
         original.configMode = 1;
-        original.registered = original.version >= 5;
         original.logLevel = 3;
         for (std::size_t i = 0; i < brokerCount; ++i)
         {
@@ -360,9 +360,10 @@ namespace
         Settings expected{};
         TEST_ASSERT_TRUE(provider.load(expected) == StateResult::Ok);
         TEST_ASSERT_TRUE(expected.in_config_mode);
-        TEST_ASSERT_EQUAL(original.version >= 5, expected.device_registered);
+        TEST_ASSERT_FALSE(expected.device_registered);
+        TEST_ASSERT_TRUE(expected.api.basic_auth.empty());
         TEST_ASSERT_EQUAL_INT(3, static_cast<int>(expected.logLevel));
-        TEST_ASSERT_EQUAL_INT(original.version == 7 ? 120000 : 60000, expected.collect_interval_metrics);
+        TEST_ASSERT_EQUAL_INT(original.version >= 7 ? 120000 : 60000, expected.collect_interval_metrics);
         TEST_ASSERT_TRUE(expected.mqtt.primary.user == original.body.mqtt.broker[0].user);
         TEST_ASSERT_TRUE(expected.mqtt.secondary.password == original.body.mqtt.broker[1].password);
         TEST_ASSERT_TRUE(expected.mqtt.profile == (original.version == 3 ? "" : original.version == 4 ? "primary" : "secondary"));
@@ -389,6 +390,8 @@ namespace
             update.firmware.manifest.clear();
             update.firmware.update = "auto";
             update.api = {};
+            update.api.basic_auth = "fixture-ignored-input";
+            update.device_registered = !original.registered;
             update.wifi = {};
             TEST_ASSERT_TRUE(provider.save(update) == StateResult::Ok);
             expected.mqtt.primary.password = update.mqtt.primary.password;
@@ -402,6 +405,7 @@ namespace
         Settings migrated{};
         TEST_ASSERT_TRUE(provider.load(migrated) == StateResult::Ok);
         assertSettings(expected, migrated);
+        TEST_ASSERT_TRUE(migrated.api.basic_auth.empty());
 
         auto persisted = std::make_unique<V8>();
         readBlob(persisted.get(), sizeof(V8));
@@ -444,25 +448,33 @@ namespace
     template <typename Fixture>
     void verifyBothWrites(std::uint32_t version)
     {
-        for (bool wifiOnly : {false, true})
+        for (bool registered : {false, true})
         {
-            auto fixture = std::make_unique<Fixture>();
-            fixture->version = version;
-            if constexpr (std::is_same<Fixture, V7>::value)
+            if (registered && version < 5)
             {
-                fixture->interval = 120000;
+                continue;
             }
-            if constexpr (std::is_same<Fixture, V6>::value || std::is_same<Fixture, V7>::value)
+            for (bool wifiOnly : {false, true})
             {
-                std::strcpy(fixture->body.wifi.profile, "tertiary");
-                for (std::size_t i = 0; i < 3; ++i)
+                auto fixture = std::make_unique<Fixture>();
+                fixture->version = version;
+                fixture->registered = registered;
+                if constexpr (std::is_same<Fixture, V7>::value || std::is_same<Fixture, V8>::value)
                 {
-                    auto &profile = fixture->body.wifi.profiles[i];
-                    std::snprintf(profile.ssid, sizeof(profile.ssid), "fixture-profile-%u", static_cast<unsigned>(i));
-                    std::snprintf(profile.password, sizeof(profile.password), "fixture-network-%u", static_cast<unsigned>(i));
+                    fixture->interval = 120000;
                 }
+                if constexpr (!std::is_same<Fixture, V3V4>::value && !std::is_same<Fixture, V5>::value)
+                {
+                    std::strcpy(fixture->body.wifi.profile, "tertiary");
+                    for (std::size_t i = 0; i < 3; ++i)
+                    {
+                        auto &profile = fixture->body.wifi.profiles[i];
+                        std::snprintf(profile.ssid, sizeof(profile.ssid), "fixture-profile-%u", static_cast<unsigned>(i));
+                        std::snprintf(profile.password, sizeof(profile.password), "fixture-network-%u", static_cast<unsigned>(i));
+                    }
+                }
+                verifyLegacyMigration(*fixture, wifiOnly);
             }
-            verifyLegacyMigration(*fixture, wifiOnly);
         }
     }
 
@@ -473,6 +485,7 @@ namespace
         verifyBothWrites<V5>(5);
         verifyBothWrites<V6>(6);
         verifyBothWrites<V7>(7);
+        verifyBothWrites<V8>(8);
     }
 
     void test_reject_incompatible_size_and_version()

@@ -111,8 +111,7 @@ namespace iotsmartsys::core::settings
         // Keep header values alive while async fetcher uses request pointers.
         std::string _syncApiKeyBuffer{};
         std::string _syncClientIdBuffer{};
-        std::string _syncAuthBuffer{};
-        std::array<HttpHeader, 3> _syncHeaders{};
+        std::array<HttpHeader, 2> _syncHeaders{};
 
         void syncFromApi();
         void resetApiRetryBackoff();

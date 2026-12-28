@@ -52,7 +52,6 @@
 #include "App/Managers/ConnectivityBootstrap.h"
 #include "App/Managers/FactoryResetButtonController.h"
 #include "App/Managers/DeviceStateManager.h"
-#include "App/Managers/DeviceRegistrationManager.h"
 #include "App/Managers/ProvisioningController.h"
 #include "App/Managers/TransportController.h"
 
@@ -180,7 +179,6 @@ namespace iotsmartsys
                 core::WiFiManager wifi_;
                 app::ProvisioningController provisioningController_;
                 app::DeviceStateManager deviceStateManager_;
-                app::DeviceRegistrationManager deviceRegistrationManager_;
                 app::ConnectivityBootstrap connectivityBootstrap_;
 
                 core::ICapability *capSlots_[config::kMaxCapabilities] = {};

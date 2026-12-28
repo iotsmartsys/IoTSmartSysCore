@@ -225,7 +225,7 @@ namespace iotsmartsys::platform::espressif
     {
         (void)ext.getString("api.url", out.url);
         (void)ext.getString("api.key", out.key);
-        (void)ext.getString("api.basic_auth", out.basic_auth);
+        out.basic_auth.clear();
         return StateResult::Ok;
     }
 

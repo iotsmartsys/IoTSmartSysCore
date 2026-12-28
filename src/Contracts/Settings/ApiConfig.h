@@ -8,16 +8,16 @@ namespace iotsmartsys::core::settings
     {
         std::string url;
         std::string key;
-        std::string basic_auth;
+        std::string basic_auth; // Legacy member retained for source compatibility.
 
         bool isValid() const
         {
-            return (!url.empty() && !key.empty() && !basic_auth.empty());
+            return (!url.empty() && !key.empty());
         }
 
         bool hasChanged(const ApiConfig &other) const
         {
-            return (key != other.key || basic_auth != other.basic_auth || url != other.url);
+            return (key != other.key || url != other.url);
         }
     };
 
