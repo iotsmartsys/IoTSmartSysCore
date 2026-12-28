@@ -5,19 +5,14 @@ permanece preservado em `docs/rfc/EKM-CHANGELOG.md`.
 
 ## EKOM-CHG-0031 — Eliminação de Basic e do autorregistro HTTP
 
-**Estado:** Em andamento [`In Progress`]
+**Estado:** Fechada [`Closed`]
 
-O Arquiteto aprovou a [especificação 0.2](../specs/BASIC-AUTH-AND-DEVICE-REGISTRATION.md) para
-publicação documental. A [análise de impacto](../reports/BASIC-AUTH-AND-DEVICE-REGISTRATION/2026-12-28T023354Z-0.2-impacto.md)
-registra as dependências e a [análise formal](../reports/BASIC-AUTH-AND-DEVICE-REGISTRATION/2026-12-28T023354Z-0.2-0959eef5-eecd-41d8-8e7b-09f80fe3b4dc-implementability-analysis.md)
-classifica o recorte como `Ready`. A aceitação do GET com API Key sem
-Authorization permanece pendente de evidência na rota efetiva. A implementação
-foi autorizada pelo Arquiteto sobre `fbf4481`. O [relatório de
-implementação](../reports/BASIC-AUTH-AND-DEVICE-REGISTRATION/2026-12-28T024100Z-0.2-8af63ebb-7085-4967-ab55-9ea29e0b09d7-implementation-report.md)
-registra builds, redução de tamanho e verificações automatizadas.
-A [revisão independente](../reports/BASIC-AUTH-AND-DEVICE-REGISTRATION/2026-12-28T024057Z-0.2-43d5b7df-7f87-4ca5-96eb-00550a4fb82f-review-report.md)
-registra a correção do achado BA-03 e o parecer sobre o delta. A transação
-segue aberta para homologação pelo Arquiteto.
+O Arquiteto homologou `ec2e88a` contra a [especificação 0.2](../specs/BASIC-AUTH-AND-DEVICE-REGISTRATION.md),
+com 26 de 26 verificações aprovadas e AC-01 a AC-05 sem dispensas.
+O [registro de encerramento](../reports/BASIC-AUTH-AND-DEVICE-REGISTRATION/2026-12-28T160119Z-0.2-finalization-report.md)
+preserva o checklist e vincula as evidências de engenharia. A rota GET
+aceitou API Key sem Authorization. DT-04, DT-05 e DT-06 foram resolvidos.
+DT-07 permanece aberto. O Arquiteto autorizou a integração e a versão 1.0.65.
 
 ## EKOM-CHG-0030 — Capacidade de armazenamento das credenciais MQTT
 

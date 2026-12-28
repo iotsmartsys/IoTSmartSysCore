@@ -6,8 +6,9 @@
 
 **Versão:** 0.2
 
-**Estado normativo:** Rascunho [`Draft`], conteúdo aprovado pelo Arquiteto
-para publicação e análise.
+**Estado normativo:** Concluída [`Done`] por decisão do Arquiteto.
+
+**Registro de encerramento:** [homologação operacional e decisão](../reports/BASIC-AUTH-AND-DEVICE-REGISTRATION/2026-12-28T160119Z-0.2-finalization-report.md).
 
 ## Objetivo e autoridades
 
@@ -89,13 +90,12 @@ Critério sem evidência de execução exigida permanece não verificado.
 ## Dependência externa e delimitação
 
 A aceitação do GET de settings exclusivamente com API Key, sem o header
-Authorization, permanece pendente de verificação na rota efetiva. Uma
+Authorization, foi confirmada pelo Arquiteto na homologação de AC-03. Uma
 resposta de ausência de settings não representa confirmação de falha de
 autenticação. O Core conserva o tratamento vigente da consulta em ambos
 os casos. Alterações no iOS, Device API, APISIX ou na política cadastral,
 de autenticação ou autorização estão fora do recorte.
 
-DT-04 (autorregistro pelo firmware), DT-05 (dependência operacional do
-flag) e DT-06 (dependência de Basic) são candidatos a resolução após
-evidências de implementação e homologação. DT-07 (Basic fictício no iOS)
-fica fora do encerramento deste recorte.
+DT-04, DT-05 e DT-06 foram resolvidos por decisão do Arquiteto,
+conforme o registro de encerramento. DT-07 permanece aberto para
+compatibilidade do iOS com firmwares legados.
