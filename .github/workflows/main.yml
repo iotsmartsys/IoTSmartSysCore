@@ -33,29 +33,27 @@ jobs:
           echo "core_version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "Detected IoTSmartSysCore version: $VERSION"
 
-      - name: Generate IoTSmartSysCoreVersion header
+      - name: Verify canonical version header
         env:
           CORE_VERSION: ${{ steps.read_version.outputs.core_version }}
         run: |
-          VERSION="$CORE_VERSION"
+          python - <<'EOF'
+          import os
+          from pathlib import Path
 
-          # Assume semantic versioning: MAJOR.MINOR.PATCH
-          MAJOR=$(echo "$VERSION" | cut -d. -f1)
-          MINOR=$(echo "$VERSION" | cut -d. -f2)
-          PATCH=$(echo "$VERSION" | cut -d. -f3)
-
-          mkdir -p src
-          cat > src/IoTSmartSysCoreVersion.h <<EOF
-          #pragma once
-
-          #define IOTSMARTSYSCORE_VERSION           "${VERSION}"
-          #define IOTSMARTSYSCORE_VERSION_MAJOR     ${MAJOR}
-          #define IOTSMARTSYSCORE_VERSION_MINOR     ${MINOR}
-          #define IOTSMARTSYSCORE_VERSION_PATCH     ${PATCH}
+          version = os.environ["CORE_VERSION"]
+          header = Path("src/Version/IoTSmartSysCoreVersion.h").read_text()
+          definitions = {
+              fields[1]: fields[2]
+              for line in header.splitlines()
+              if len(fields := line.split()) == 3 and fields[0] == "#define"
+          }
+          for name, value in zip(("MAJOR", "MINOR", "PATCH"), version.split("."), strict=True):
+              assert definitions[f"IOTSMARTSYSCORE_VERSION_{name}"] == value
+          assert definitions["IOTSMARTSYSCORE_VERSION"] == f'"{version}"'
+          if os.environ["GITHUB_REF_TYPE"] == "tag":
+              assert os.environ["GITHUB_REF_NAME"] == f"v{version}"
           EOF
-
-          echo "Generated src/IoTSmartSysCoreVersion.h:"
-          cat src/IoTSmartSysCoreVersion.h
 
       - name: Publish package to PlatformIO Registry
         env:
@@ -65,6 +63,7 @@ jobs:
           pio pkg publish --no-interactive
 
       - name: Trigger firmware workflows (repository_dispatch)
+        if: steps.read_version.outputs.core_version != '1.0.65'
         env:
           GH_TOKEN: ${{ secrets.ORG_REPO_DISPATCH_TOKEN }}
           CORE_VERSION: ${{ steps.read_version.outputs.core_version }}
