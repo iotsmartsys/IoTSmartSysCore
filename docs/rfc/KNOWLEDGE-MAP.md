@@ -33,6 +33,7 @@
 | Qualificação do delta de potência INA228 | `docs/rfc/REPOSITORY-ENGINEERING-CONTRACT-INA228-POWER.md`; `docs/rfc/REPOSITORY-READINESS.md` | Adendo Approved 0.1 em `INA228-PWR-ENG-DEC-001` | Ready e habilitado em `INA228-PWR-ENG-DEC-002` |
 | API pública e compatibilidade | `docs/specs/PUBLIC-API-COMPATIBILITY.md` | Active | Implemented |
 | Ciclo de vida do runtime | `docs/specs/CORE-RUNTIME-LIFECYCLE.md` | Active | Implemented |
+| Basic e autorregistro HTTP | `docs/specs/BASIC-AUTH-AND-DEVICE-REGISTRATION.md` | Draft 0.2 — Ready | Aguarda ordem de implementação. Emendas delimitadas a MQS-03 e RUN-006. GET exclusivamente com API Key pendente de homologação. |
 | Capacidade de armazenamento das credenciais MQTT | `docs/specs/MQTT-CREDENTIAL-STORAGE-CAPACITY.md` | Done 0.1 | Provider NVS v8, leitura v3–v7. Encerramento conforme `EKOM-CHG-0030`. |
 | Interpreter IR AVANT-LS963231305 | `docs/specs/AVANT-LS963231305-IR-COMMAND.md` | Active 0.1 — análise funcional Ready | Validated / Done por decisão do Arquiteto; validação em hardware declarada e integração à main ordenada (`EKOM-CHG-0026`, `EKOM-CHG-0027`) |
 | Capacidade configurável do runtime | `docs/specs/RUNTIME-CAPABILITY-CAPACITY.md` | Active 0.2 — Ready | Validated; default 8, perfil MCB01 12, snapshot NVS v3 com migração v2; `Done` após integração à `main` (`EKOM-CHG-0022`) |
@@ -180,6 +181,7 @@ IoTSmartSysCore
 │   ├── dispositivo INA3221 compartilhado e adapters externos de tensão/corrente
 │   ├── INA228: dispositivo de um canal, tensão e corrente 0.1, potência 0.2
 │   ├── proposta 0.4: potência abstrata por composite ou INA3221 e integração
+│   ├── Basic e autorregistro HTTP 0.2: emendas ao lifecycle e à gravação NVS
 │   └── settings, conectividade, provisioning e OTA
 ├── Interfaces e integrações
 │   ├── API pública da biblioteca
@@ -217,6 +219,8 @@ flowchart LR
     POWER -->|"potência e energia"| CORE
     CORE -->|"Transporte"| MQTT["Broker MQTT"]
     CORE -->|"Configuração e persistência"| SETTINGS["Settings API e NVS"]
+    AUTH["Basic e autorregistro HTTP 0.2"] -->|"Emenda RUN-006"| CORE
+    AUTH -->|"Emenda MQS-03"| SETTINGS
     CORE -->|"estados binários até 12"| BCS["Snapshot NVS versionado"]
 ```
 

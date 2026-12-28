@@ -3,6 +3,17 @@
 Este arquivo registra transações iniciadas sob EKOM 4.6. O histórico anterior
 permanece preservado em `docs/rfc/EKM-CHANGELOG.md`.
 
+## EKOM-CHG-0031 — Eliminação de Basic e do autorregistro HTTP
+
+**Estado:** Em andamento [`In Progress`]
+
+O Arquiteto aprovou a [especificação 0.2](../specs/BASIC-AUTH-AND-DEVICE-REGISTRATION.md) para
+publicação documental. A [análise de impacto](../reports/BASIC-AUTH-AND-DEVICE-REGISTRATION/2026-12-28T023354Z-0.2-impacto.md)
+registra as dependências e a [análise formal](../reports/BASIC-AUTH-AND-DEVICE-REGISTRATION/2026-12-28T023354Z-0.2-0959eef5-eecd-41d8-8e7b-09f80fe3b4dc-implementability-analysis.md)
+classifica o recorte como `Ready`. A aceitação do GET com API Key sem
+Authorization permanece pendente de evidência na rota efetiva. A implementação
+aguarda ordem explícita.
+
 ## EKOM-CHG-0030 — Capacidade de armazenamento das credenciais MQTT
 
 **Estado:** Fechada [`Closed`]
