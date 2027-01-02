@@ -266,26 +266,13 @@ namespace iotsmartsys::platform::espressif
         std::string deviceId;
         std::string value;
         std::string type;
-        std::string args1;
-        std::string args1value;
         std::vector<std::pair<std::string, std::string>> args;
 
         const bool okCap = tryExtractJsonStringField(jsonPayload, payloadLen, "capability_name", capabilityName);
         const bool okDev = tryExtractJsonStringField(jsonPayload, payloadLen, "device_id", deviceId);
         const bool okVal = tryExtractJsonStringField(jsonPayload, payloadLen, "value", value);
         const bool okTyp = tryExtractJsonStringField(jsonPayload, payloadLen, "type", type);
-        const bool okArgs1 = tryExtractJsonStringField(jsonPayload, payloadLen, "args1", args1);
-        const bool okArgs1Value = tryExtractJsonStringField(jsonPayload, payloadLen, "args1value", args1value);
-        const bool okArgs = tryExtractJsonArgs(jsonPayload, payloadLen, args);
-
-        _logger.info("CMD", "Parsed command capability='%s' device_id='%s' value='%s' type='%s' args_count=%u args1='%s' args1value='%s'.",
-                      okCap ? capabilityName.c_str() : "(missing)",
-                      okDev ? deviceId.c_str() : "(missing)",
-                      okVal ? value.c_str() : "(missing)",
-                      okTyp ? type.c_str() : "(missing)",
-                      okArgs ? (unsigned)args.size() : 0,
-                      okArgs1 ? args1.c_str() : "(missing)",
-                      okArgs1Value ? args1value.c_str() : "(missing)");
+        tryExtractJsonArgs(jsonPayload, payloadLen, args);
 
         if (!okCap || !okDev || !okVal)
         {

@@ -334,6 +334,7 @@ namespace iotsmartsys::platform::espressif
                 mv.payload = event->data;
                 mv.payloadLen = (std::size_t)event->data_len;
                 mv.retain = event->retain;
+                mv.mqttDelivery = true;
                 mv.origin = getName();
                 _onMsg(_onMsgUser, mv);
             }

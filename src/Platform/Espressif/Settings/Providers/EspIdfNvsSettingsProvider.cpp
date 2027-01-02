@@ -639,6 +639,52 @@ namespace iotsmartsys::platform::espressif
         return result;
     }
 
+    StateResult EspIdfNvsSettingsProvider::saveProvisioning(const core::settings::Settings &settings,
+                                                           bool updateApiUrl, bool updateApiKey)
+    {
+        // SettingsManager::init already opened NVS during boot. During a
+        // provisioning write, never use initialization that can erase it.
+        auto stored = std::unique_ptr<StoredSettings>(new (std::nothrow) StoredSettings{});
+        if (!stored)
+        {
+            return StateResult::NoMem;
+        }
+
+        const auto &wifi = settings.wifi.selected();
+        if (wifi.ssid.size() >= sizeof(stored->wifi.ssid) ||
+            wifi.password.size() >= sizeof(stored->wifi.password) ||
+            (updateApiUrl && settings.api.url.size() >= sizeof(stored->api.url)) ||
+            (updateApiKey && settings.api.key.size() >= sizeof(stored->api.key)))
+        {
+            return StateResult::InvalidArg;
+        }
+
+        nvs_handle_t handle;
+        const esp_err_t err = nvs_open(NVS_NAMESPACE, NVS_READWRITE, &handle);
+        if (err != ESP_OK)
+        {
+            return map_esp_err(err);
+        }
+
+        StateResult result = readStored(handle, *stored);
+        if (result == StateResult::Ok)
+        {
+            stored->in_config_mode = 0;
+            storeWifi(settings.wifi, stored->wifi);
+            if (updateApiUrl)
+            {
+                copyStr(stored->api.url, sizeof(stored->api.url), settings.api.url);
+            }
+            if (updateApiKey)
+            {
+                copyStr(stored->api.key, sizeof(stored->api.key), settings.api.key);
+            }
+            result = writeStored(handle, *stored);
+        }
+        nvs_close(handle);
+        return result;
+    }
+
     StateResult EspIdfNvsSettingsProvider::saveWiFiOnly(const core::settings::WifiConfig &wifi)
     {
         core::settings::WifiConfig normalizedWifi = wifi;

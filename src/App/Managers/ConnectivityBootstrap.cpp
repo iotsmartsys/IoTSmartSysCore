@@ -16,7 +16,7 @@ namespace iotsmartsys::app
     {
     }
 
-    ConnectivityBootstrap::BootPath ConnectivityBootstrap::run(core::settings::Settings &outSettings)
+    ConnectivityBootstrap::BootPath ConnectivityBootstrap::run(core::settings::Settings &outSettings, bool forceProvisioning)
     {
         const auto cacheErr = settingsManager_.init();
 
@@ -35,7 +35,7 @@ namespace iotsmartsys::app
 
         // serviceManager_.setLogLevel(outSettings.logLevel);
 
-        if (outSettings.isValidWifiConfig() && !outSettings.in_config_mode && outSettings.isValidApiConfig())
+        if (!forceProvisioning && outSettings.isValidWifiConfig() && !outSettings.in_config_mode && outSettings.isValidApiConfig())
         {
             iotsmartsys::core::WiFiConfig cfg;
             cfg.loadFromSettings(outSettings);

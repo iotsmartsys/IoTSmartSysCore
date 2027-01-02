@@ -1,4 +1,5 @@
 #pragma once
+#include <atomic>
 #include <vector>
 #include <functional>
 #include "DeviceConfig.h"
@@ -12,14 +13,14 @@ namespace iotsmartsys::core::provisioning
     class ProvisioningManager
     {
     public:
-        using ProvisioningCompletedCallback = std::function<void(const DeviceConfig &)>;
+        using ProvisioningCompletedCallback = std::function<bool(const DeviceConfig &)>;
         using ChannelStatusCallback = std::function<void(const IProvisioningChannel &, ProvisioningStatus, const char *message)>;
 
         /// @brief Registra um canal de provisionamento disponível.
         void registerChannel(IProvisioningChannel &channel);
 
         /// @brief Inicia o processo de provisionamento.
-        void begin();
+        void begin(ILogger &logger, uint32_t timeoutMs);
 
         /// @brief Executa o ciclo de processamento de todos os canais ativos.
         void handle();
@@ -28,7 +29,7 @@ namespace iotsmartsys::core::provisioning
         void stop();
 
         /// @brief Indica se o dispositivo já foi provisionado nesta sessão.
-        bool isProvisioned() const { return _isProvisioned; }
+        bool isProvisioned() const { return _state.load() == State::Completed; }
 
         /// @brief Define callback a ser chamado quando o provisionamento for concluído com sucesso.
         void onProvisioningCompleted(ProvisioningCompletedCallback cb) { _completedCb = cb; }
@@ -41,14 +42,18 @@ namespace iotsmartsys::core::provisioning
 
     private:
         std::vector<IProvisioningChannel *> _channels;
-        bool _isProvisioned = false;
+        enum class State { Waiting, Saving, Completed, Expired };
+        std::atomic<State> _state{State::Waiting};
+        uint32_t _startedAtMs = 0;
+        uint32_t _timeoutMs = 0;
         bool _restartPending = false;
         uint32_t _restartAtMs = 0;
         ProvisioningCompletedCallback _completedCb = nullptr;
         ChannelStatusCallback _statusCb = nullptr;
         ILogger *_logger = nullptr;
 
-        void handleNewConfig(const DeviceConfig &cfg, IProvisioningChannel *source);
+        bool handleNewConfig(const DeviceConfig &cfg);
+        bool deadlineReached() const;
         void handleChannelStatusInternal(IProvisioningChannel *channel, ProvisioningStatus status, const char *message);
         void startHighestPriorityChannels();
         void stopAllChannels();

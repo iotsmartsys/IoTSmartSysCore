@@ -18,16 +18,25 @@ namespace iotsmartsys::app
     bool ProvisioningController::completeProvisioning(const core::provisioning::DeviceConfig &cfg,
                                                       const SettingsSaver &save,
                                                       const RestartScheduler &scheduleRestart,
-                                                      core::ILogger &logger)
+                                                      core::ILogger &logger,
+                                                      const core::settings::Settings *existing)
     {
-        logger.info("Provisioning completed callback invoked.");
+        logger.info("Provisioning", "Configuration received. Attempting to persist settings.");
 
-        iotsmartsys::core::settings::Settings newSettings;
+        core::settings::Settings newSettings{};
+        if (existing)
+        {
+            newSettings = *existing;
+            newSettings.wifi.syncSelectedLegacyFields();
+        }
 
         newSettings.in_config_mode = false;
         newSettings.wifi.ssid = cfg.wifi.ssid ? cfg.wifi.ssid : "";
         newSettings.wifi.password = cfg.wifi.password ? cfg.wifi.password : "";
-        newSettings.wifi.profile = cfg.wifi.profile ? cfg.wifi.profile : "primary";
+        if (cfg.wifi.profile)
+        {
+            newSettings.wifi.profile = cfg.wifi.profile;
+        }
         if (newSettings.wifi.profile == "secondary")
         {
             newSettings.wifi.secondary.ssid = newSettings.wifi.ssid;
@@ -44,8 +53,21 @@ namespace iotsmartsys::app
             newSettings.wifi.primary.ssid = newSettings.wifi.ssid;
             newSettings.wifi.primary.password = newSettings.wifi.password;
         }
-        newSettings.api.url = cfg.deviceApiUrl ? cfg.deviceApiUrl : "";
-        newSettings.api.key = cfg.deviceApiKey ? cfg.deviceApiKey : "";
+        if (cfg.deviceApiUrl)
+        {
+            newSettings.api.url = cfg.deviceApiUrl;
+        }
+        if (cfg.deviceApiKey)
+        {
+            newSettings.api.key = cfg.deviceApiKey;
+        }
+        if (existing && ((existing->isValidApiConfig() && !newSettings.isValidApiConfig()) ||
+                         (existing->isValidWifiConfig() &&
+                          (newSettings.wifi.ssid.empty() || newSettings.wifi.password.empty()))))
+        {
+            logger.warn("Provisioning", "Configuration rejected: invalid Wi-Fi or API settings.");
+            return false;
+        }
 
         if (!save || !save(newSettings))
         {
@@ -71,13 +93,13 @@ namespace iotsmartsys::app
     {
     }
 
-    void ProvisioningController::begin()
+    void ProvisioningController::begin(bool remote)
     {
         if (isActive())
         {
             return;
         }
-        setupProvisioning();
+        setupProvisioning(remote);
 #if IOTSMARTSYS_PROVISIONING_ENABLED
         if (!provisioningTaskRunning_)
         {
@@ -121,7 +143,7 @@ namespace iotsmartsys::app
         return inConfigMode_ && provManager_;
     }
 
-    void ProvisioningController::setupProvisioning()
+    void ProvisioningController::setupProvisioning(bool remote)
     {
        //  logger_.info("--------------------------------------------------------");
        //  logger_.info("Entering in Config Mode - Starting Provisioning Manager");
@@ -138,23 +160,32 @@ namespace iotsmartsys::app
         provManager_->registerChannel(*webPortalChannel_);
 #endif
 
-        provManager_->onProvisioningCompleted([this](const iotsmartsys::core::provisioning::DeviceConfig &cfg)
-                                              {
-                                                  // BCS-024: resolves the one and only service graph built during
-                                                  // bootstrap; it never constructs a second one from this BLE callback.
-                                                  auto &sp_ = iotsmartsys::core::ServiceManager::instance();
-                                                  auto &logger = sp_.logger();
-                                                  auto &settingsManager = sp_.settingsManager();
+        provManager_->onProvisioningCompleted([this](const core::provisioning::DeviceConfig &cfg)
+        {
+            auto &settingsManager = core::ServiceManager::instance().settingsManager();
+            core::settings::Settings existing{};
+            const bool hasSettings = settingsManager.copyCurrent(existing);
+            return completeProvisioning(
+                cfg,
+                [&settingsManager, &cfg, hasSettings](const core::settings::Settings &settings)
+                {
+                    if (!hasSettings)
+                    {
+                        return settingsManager.save(settings);
+                    }
+                    return settingsManager.saveProvisioning(settings, cfg.deviceApiUrl != nullptr,
+                                                           cfg.deviceApiKey != nullptr);
+                },
+                [this]() { provManager_->scheduleRestart(kProvisioningRestartDelayMs); },
+                logger_,
+                hasSettings ? &existing : nullptr);
+        });
 
-                                                  completeProvisioning(
-                                                      cfg,
-                                                      [&settingsManager](const iotsmartsys::core::settings::Settings &s)
-                                                      { return settingsManager.save(s); },
-                                                      [this]()
-                                                      { provManager_->scheduleRestart(kProvisioningRestartDelayMs); },
-                                                      logger); });
-
-        provManager_->begin();
+        if (remote)
+        {
+            logger_.info("Provisioning", "Remote session started. Timeout: 300 seconds.");
+        }
+        provManager_->begin(logger_, remote ? 300000 : 0);
         inConfigMode_ = true;
     }
 
@@ -190,7 +221,7 @@ namespace iotsmartsys::app
     {
     }
 
-    void ProvisioningController::begin()
+    void ProvisioningController::begin(bool)
     {
     }
 
@@ -203,7 +234,7 @@ namespace iotsmartsys::app
         return false;
     }
 
-    void ProvisioningController::setupProvisioning()
+    void ProvisioningController::setupProvisioning(bool)
     {
     }
 #endif

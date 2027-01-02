@@ -33,6 +33,7 @@
 | Qualificação do delta de potência INA228 | `docs/rfc/REPOSITORY-ENGINEERING-CONTRACT-INA228-POWER.md`; `docs/rfc/REPOSITORY-READINESS.md` | Adendo Approved 0.1 em `INA228-PWR-ENG-DEC-001` | Ready e habilitado em `INA228-PWR-ENG-DEC-002` |
 | API pública e compatibilidade | `docs/specs/PUBLIC-API-COMPATIBILITY.md` | Active | Implemented |
 | Ciclo de vida do runtime | `docs/specs/CORE-RUNTIME-LIFECYCLE.md` | Active | Implemented |
+| Provisionamento remoto por MQTT | [MQTT-REMOTE-PROVISIONING](../specs/MQTT-REMOTE-PROVISIONING.md) | In Progress 0.1 | Comando de sistema, sessão temporária e persistência seletiva. |
 | Basic e autorregistro HTTP | `docs/specs/BASIC-AUTH-AND-DEVICE-REGISTRATION.md` | Done 0.2 | Homologada em `ec2e88a`. Emendas delimitadas a MQS-03 e RUN-006. [Encerramento e débitos](../reports/BASIC-AUTH-AND-DEVICE-REGISTRATION/2026-12-28T160119Z-0.2-finalization-report.md). |
 | Capacidade de armazenamento das credenciais MQTT | `docs/specs/MQTT-CREDENTIAL-STORAGE-CAPACITY.md` | Done 0.1 | Provider NVS v8, leitura v3–v7. Encerramento conforme `EKOM-CHG-0030`. |
 | Interpreter IR AVANT-LS963231305 | `docs/specs/AVANT-LS963231305-IR-COMMAND.md` | Active 0.1 — análise funcional Ready | Validated / Done por decisão do Arquiteto; validação em hardware declarada e integração à main ordenada (`EKOM-CHG-0026`, `EKOM-CHG-0027`) |
@@ -182,6 +183,7 @@ IoTSmartSysCore
 │   ├── INA228: dispositivo de um canal, tensão e corrente 0.1, potência 0.2
 │   ├── proposta 0.4: potência abstrata por composite ou INA3221 e integração
 │   ├── Basic e autorregistro HTTP 0.2: emendas ao lifecycle e à gravação NVS
+│   ├── provisionamento remoto por MQTT e recuperação por prazo
 │   └── settings, conectividade, provisioning e OTA
 ├── Interfaces e integrações
 │   ├── API pública da biblioteca
@@ -218,6 +220,9 @@ flowchart LR
     PSENSOR -->|"snapshot de potência"| POWER["PowerEnergyCapability"]
     POWER -->|"potência e energia"| CORE
     CORE -->|"Transporte"| MQTT["Broker MQTT"]
+    MQTT -->|"START_PROVISIONING"| PROV["Provisionamento remoto 0.1"]
+    PROV -->|"sessão no próximo boot"| CORE
+    PROV -->|"atualização seletiva"| SETTINGS
     CORE -->|"Configuração e persistência"| SETTINGS["Settings API e NVS"]
     AUTH["Basic e autorregistro HTTP 0.2"] -->|"Emenda RUN-006"| CORE
     AUTH -->|"Emenda MQS-03"| SETTINGS

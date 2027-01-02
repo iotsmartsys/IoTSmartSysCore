@@ -22,6 +22,8 @@ namespace iotsmartsys::platform::espressif
 
         iotsmartsys::core::common::StateResult load(core::settings::Settings &out) override;
         iotsmartsys::core::common::StateResult save(const core::settings::Settings &settings) override;
+        core::common::StateResult saveProvisioning(const core::settings::Settings &settings,
+                                                   bool updateApiUrl, bool updateApiKey) override;
         iotsmartsys::core::common::StateResult saveWiFiOnly(const core::settings::WifiConfig &wifi) override;
         iotsmartsys::core::common::StateResult erase() override;
         bool exists() override;

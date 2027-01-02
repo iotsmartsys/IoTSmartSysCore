@@ -22,7 +22,7 @@ namespace iotsmartsys::app
                               core::settings::SettingsManager &settingsManager,
                               core::WiFiManager &wifi);
 
-        BootPath run(core::settings::Settings &outSettings);
+        BootPath run(core::settings::Settings &outSettings, bool forceProvisioning = false);
 
     private:
         void logSettingsSummary(const core::settings::Settings &settings) const;

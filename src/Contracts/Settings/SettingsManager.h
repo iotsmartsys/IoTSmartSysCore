@@ -79,11 +79,13 @@ namespace iotsmartsys::core::settings
         // Optional loop hook. Default is no-op so SettingsManager can be instantiated directly.
         void saveWiFiOnly(const WifiConfig &wifi);
         bool save(const Settings &settings);
+        bool saveProvisioning(const Settings &settings, bool updateApiUrl, bool updateApiKey);
         void handle();
         const Settings getSettings() const override { return _current; };
         void clear();
 
     private:
+        bool finishSave(const Settings &settings, common::StateResult result);
         iotsmartsys::core::ILogger *_logger;
         static void onFetchCompletedStatic(const SettingsFetchResult &res, void *ctx);
         void onFetchCompleted(const SettingsFetchResult &res);

@@ -18,12 +18,6 @@ namespace iotsmartsys::core
 
     bool CapabilityCommandTransportDispatcher::dispatchMessage(const TransportMessageView &msg)
     {
-        const std::size_t previewLen = (msg.payloadLen > 220) ? 220 : msg.payloadLen;
-        _logger.info("CMD", "Received topic='%s' payload_len=%u payload='%.*s'",
-                     msg.topic ? msg.topic : "(null)",
-                     (unsigned)msg.payloadLen,
-                     (int)previewLen,
-                     msg.payload ? msg.payload : "");
 
         iotsmartsys::core::DeviceCommand *cmd = _commandParser.parseCommand(msg.payload, msg.payloadLen);
         if (!cmd)
@@ -38,6 +32,20 @@ namespace iotsmartsys::core
         auto cmdType = command.getCommandType();
         const auto systemCmd = command.getSystemCommand();
 
+        if (systemCmd == SystemCommands::START_PROVISIONING)
+        {
+            if (!msg.mqttDelivery)
+            {
+                _logger.warn("Provisioning", "START_PROVISIONING rejected: origin is not MQTT.");
+                return true;
+            }
+            if (msg.retain)
+            {
+                _logger.warn("Provisioning", "START_PROVISIONING rejected: retained MQTT delivery.");
+                return true;
+            }
+        }
+
         if ((cmdType == CommandTypes::UNKNOWN || cmdType == CommandTypes::CAPABILITY) &&
             systemCmd != SystemCommands::UNKNOWN)
         {
@@ -47,10 +55,7 @@ namespace iotsmartsys::core
             _logger.warn("CMD", "Promoted command to SYSTEM (value='%s').", command.value.c_str());
         }
 
-        _logger.info("CMD", "Dispatching command type='%s' value='%s' capability='%s'.",
-                     CommandTypeUtils::toString(cmdType),
-                     command.value.c_str(),
-                     command.capability_name.c_str());
+        _logger.info("CMD", "Dispatching command type='%s'.", CommandTypeUtils::toString(cmdType));
 
         ICommandProcessor *processor = _commandProcessorFactory.createProcessor(cmdType);
         if (processor)

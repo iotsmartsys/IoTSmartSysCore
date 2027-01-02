@@ -8,29 +8,50 @@ namespace iotsmartsys::core::provisioning
     {
         _channels.push_back(&channel);
 
-        channel.onConfigReceived([this, &channel](const DeviceConfig &cfg)
-                                 { handleNewConfig(cfg, &channel); });
+        channel.onConfigReceived([this](const DeviceConfig &cfg)
+                                 { return handleNewConfig(cfg); });
 
         channel.onStatusChanged([this, &channel](ProvisioningStatus status, const char *message)
                                 { handleChannelStatusInternal(&channel, status, message); });
     }
 
-    void ProvisioningManager::begin()
+    void ProvisioningManager::begin(ILogger &logger, uint32_t timeoutMs)
     {
-        _isProvisioned = false;
+        _logger = &logger;
+        _timeoutMs = timeoutMs;
+        _startedAtMs = millis();
         startHighestPriorityChannels();
+    }
+
+    bool ProvisioningManager::deadlineReached() const
+    {
+        return _timeoutMs != 0 && millis() - _startedAtMs >= _timeoutMs;
     }
 
     void ProvisioningManager::handle()
     {
-        if (_restartPending &&
-            static_cast<int32_t>(millis() - _restartAtMs) >= 0)
+        State state = _state.load();
+        if (state == State::Completed)
         {
-            ESP.restart();
+            if (_restartPending && static_cast<int32_t>(millis() - _restartAtMs) >= 0)
+            {
+                stopAllChannels();
+                ESP.restart();
+            }
+            return;
         }
 
-        if (_isProvisioned)
+        if (state != State::Waiting)
         {
+            return;
+        }
+        if (deadlineReached())
+        {
+            if (_state.compare_exchange_strong(state, State::Expired))
+            {
+                _logger->warn("Provisioning", "Remote session expired. Restarting with existing settings.");
+                ESP.restart();
+            }
             return;
         }
 
@@ -46,7 +67,7 @@ namespace iotsmartsys::core::provisioning
     void ProvisioningManager::stop()
     {
         stopAllChannels();
-        _isProvisioned = false;
+        _state.store(State::Waiting);
         _restartPending = false;
     }
 
@@ -56,26 +77,22 @@ namespace iotsmartsys::core::provisioning
         _restartAtMs = millis() + delayMs;
     }
 
-    void ProvisioningManager::handleNewConfig(const DeviceConfig &cfg, IProvisioningChannel *source)
+    bool ProvisioningManager::handleNewConfig(const DeviceConfig &cfg)
     {
-        if (_isProvisioned)
+        State expected = State::Waiting;
+        if (!_state.compare_exchange_strong(expected, State::Saving))
         {
-            return;
+            return false;
+        }
+        if (deadlineReached())
+        {
+            _state.store(State::Waiting);
+            return false;
         }
 
-        _isProvisioned = true;
-
-        if (_statusCb && source)
-        {
-            _statusCb(*source, ProvisioningStatus::Applied, "ProvisioningManager: configuracao recebida");
-        }
-
-        if (_completedCb)
-        {
-            _completedCb(cfg);
-        }
-
-        stopAllChannels();
+        const bool saved = _completedCb && _completedCb(cfg);
+        _state.store(saved ? State::Completed : State::Waiting);
+        return saved;
     }
 
     void ProvisioningManager::handleChannelStatusInternal(IProvisioningChannel *channel,

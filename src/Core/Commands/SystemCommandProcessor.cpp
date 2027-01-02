@@ -1,5 +1,7 @@
 #include "SystemCommandProcessor.h"
 #include "Arduino.h"
+#include "Config/BuildConfig.h"
+#include "esp_attr.h"
 
 #include "esp_wifi.h"
 #include "esp_system.h"
@@ -7,6 +9,26 @@
 
 namespace iotsmartsys::core
 {
+#if IOTSMARTSYS_HAS_PROVISIONING_CHANNEL
+    namespace
+    {
+        constexpr uint32_t kProvisioningRequest = 0x50B79A16;
+        RTC_NOINIT_ATTR volatile uint32_t provisioningRequest;
+    }
+#endif
+
+    bool SystemCommandProcessor::consumeProvisioningRequest()
+    {
+#if IOTSMARTSYS_HAS_PROVISIONING_CHANNEL
+        const bool requested = provisioningRequest == kProvisioningRequest &&
+                               esp_reset_reason() == ESP_RST_SW;
+        provisioningRequest = 0;
+        return requested;
+#else
+        return false;
+#endif
+    }
+
     SystemCommandProcessor::SystemCommandProcessor(ILogger &logger)
         : _logger(logger)
     {
@@ -33,6 +55,19 @@ namespace iotsmartsys::core
             /* code for update firmware */
             return true;
             break;
+        case SystemCommands::START_PROVISIONING:
+#if IOTSMARTSYS_HAS_PROVISIONING_CHANNEL
+            if (!_provisioningRequested.test_and_set())
+            {
+                _logger.info("Provisioning", "START_PROVISIONING received. Restarting into a single provisioning session.");
+                provisioningRequest = kProvisioningRequest;
+                restartSafely();
+            }
+            return true;
+#else
+            _logger.warn("Provisioning", "START_PROVISIONING rejected: no provisioning channel in this build.");
+            return false;
+#endif
         default:
            // _logger.warn("SystemCommandProcessor: Unknown system command received.");
             return false;

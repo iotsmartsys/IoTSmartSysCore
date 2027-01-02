@@ -269,6 +269,33 @@ namespace iotsmartsys::core::provisioning
             }
         }
 
+        _wifiSsidStorage = ssid.c_str();
+        _wifiPasswordStorage = password.c_str();
+        _deviceApiKeyStorage = deviceApiKey.c_str();
+        _deviceApiUrlStorage = device_api_url.c_str();
+
+        DeviceConfig cfg;
+        cfg.wifi.ssid = _wifiSsidStorage.c_str();
+        cfg.wifi.password = _wifiPasswordStorage.c_str();
+        cfg.deviceApiKey = _deviceApiKeyStorage.empty() ? nullptr : _deviceApiKeyStorage.c_str();
+        cfg.deviceApiUrl = _deviceApiUrlStorage.empty() ? nullptr : _deviceApiUrlStorage.c_str();
+        cfg.source = ProvisioningSource::WebPortal;
+
+        if (!_configCb || !_configCb(cfg))
+        {
+            sendStatus(ProvisioningStatus::Failed, "[PortalConfig] Falha ao aplicar configuracao");
+            if (looksLikeJson)
+            {
+                _server.send(500, "application/json", "{\"ok\":false}");
+            }
+            else
+            {
+                _server.send(500, "text/plain", "Falha ao aplicar configuracao. Tente novamente.");
+            }
+            return;
+        }
+
+        _configSaved = true;
         if (looksLikeJson)
         {
             _server.send(200, "application/json", "{\"ok\":true}");
@@ -282,25 +309,6 @@ namespace iotsmartsys::core::provisioning
                            "<h1>Configura&#231;&#227;o salva!</h1>"
                            "<p>Voc&#234; j&#225; pode fechar esta p&#225;gina. O dispositivo ir&#225; reiniciar ou tentar conectar &#224; rede configurada.</p>"
                            "</body></html>"));
-        }
-
-        _configSaved = true;
-
-        _wifiSsidStorage = ssid.c_str();
-        _wifiPasswordStorage = password.c_str();
-        _deviceApiKeyStorage = deviceApiKey.c_str();
-        _deviceApiUrlStorage = device_api_url.c_str();
-
-        if (_configCb)
-        {
-            DeviceConfig cfg;
-            cfg.wifi.ssid = _wifiSsidStorage.c_str();
-            cfg.wifi.password = _wifiPasswordStorage.c_str();
-            cfg.deviceApiKey = _deviceApiKeyStorage.empty() ? nullptr : _deviceApiKeyStorage.c_str();
-            cfg.deviceApiUrl = _deviceApiUrlStorage.empty() ? nullptr : _deviceApiUrlStorage.c_str();
-            cfg.source = ProvisioningSource::WebPortal;
-
-            _configCb(cfg);
         }
 
         sendStatus(ProvisioningStatus::Applied, "[PortalConfig] Configuracao recebida via portal");

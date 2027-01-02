@@ -3,6 +3,14 @@
 Este arquivo registra transações iniciadas sob EKOM 4.6. O histórico anterior
 permanece preservado em `docs/rfc/EKM-CHANGELOG.md`.
 
+## EKOM-CHG-0032 — Provisionamento remoto por MQTT
+
+**Estado:** Em andamento [`In Progress`]
+
+[Especificação 0.1](../specs/MQTT-REMOTE-PROVISIONING.md) autorizada pelo Arquiteto.
+A sessão é consumida uma vez no boot e expira após cinco minutos. A confirmação
+em ESP32 físico permanece pendente.
+
 ## EKOM-CHG-0031 — Eliminação de Basic e do autorregistro HTTP
 
 **Estado:** Fechada [`Closed`]

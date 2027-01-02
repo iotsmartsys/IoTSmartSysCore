@@ -229,6 +229,7 @@ namespace iotsmartsys
 
     void SmartSysApp::setup()
     {
+        const bool remoteProvisioning = core::SystemCommandProcessor::consumeProvisioningRequest();
         setupStarted_ = true;
         builder_.closeRegistration();
         serviceManager_.setLogLevel(core::LogLevel::Info);
@@ -254,10 +255,10 @@ namespace iotsmartsys
                           static_cast<int>(binaryWriterRc));
         }
 
-        const auto path = connectivityBootstrap_.run(settings_);
+        const auto path = connectivityBootstrap_.run(settings_, remoteProvisioning);
         if (path == app::ConnectivityBootstrap::BootPath::Provisioning)
         {
-            provisioningController_.begin();
+            provisioningController_.begin(remoteProvisioning);
             return;
         }
 

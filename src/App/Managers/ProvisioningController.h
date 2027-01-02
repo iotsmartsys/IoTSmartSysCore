@@ -30,7 +30,7 @@ namespace iotsmartsys::app
                                core::WiFiManager &wifi,
                                platform::espressif::providers::DeviceIdentityProvider &deviceIdentityProvider);
 
-        void begin();
+        void begin(bool remote = false);
         void handle();
         bool isActive() const;
 
@@ -46,10 +46,11 @@ namespace iotsmartsys::app
         static bool completeProvisioning(const core::provisioning::DeviceConfig &cfg,
                                          const SettingsSaver &save,
                                          const RestartScheduler &scheduleRestart,
-                                         core::ILogger &logger);
+                                         core::ILogger &logger,
+                                         const core::settings::Settings *existing = nullptr);
 
     private:
-        void setupProvisioning();
+        void setupProvisioning(bool remote);
 
         static constexpr uint32_t kProvisioningRestartDelayMs = 3000;
 

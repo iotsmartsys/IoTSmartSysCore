@@ -416,10 +416,14 @@ namespace iotsmartsys::core::provisioning
             cfg.deviceApiKey = _deviceApiKeyStorage.empty() ? nullptr : _deviceApiKeyStorage.c_str();
             cfg.source = ProvisioningSource::Ble;
 
-            _configCb(cfg);
+            if (_configCb(cfg))
+            {
+                sendStatus(ProvisioningStatus::Applied, "[BLE] APPLIED");
+                return;
+            }
         }
 
-        sendStatus(ProvisioningStatus::Applied, "[BLE] APPLIED");
+        sendStatus(ProvisioningStatus::Failed, "[BLE] ERROR:APPLY_FAILED");
     }
 
     void BleProvisioningChannel::parseAndStore(const char *payload)

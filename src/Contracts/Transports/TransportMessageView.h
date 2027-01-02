@@ -26,6 +26,7 @@ namespace iotsmartsys::core
         uint32_t id{0};
         const char *origin{nullptr};
         uint8_t hops{0};
+        bool mqttDelivery{false};
     };
 
     struct TransportConnectedView

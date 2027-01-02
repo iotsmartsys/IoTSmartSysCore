@@ -564,18 +564,28 @@ namespace iotsmartsys::core::settings
 
     bool SettingsManager::save(const Settings &settings)
     {
+        return finishSave(settings, _provider.save(settings));
+    }
 
-        _current.applyChanges(settings);
-        _has_current = true;
+    bool SettingsManager::saveProvisioning(const Settings &settings, bool updateApiUrl, bool updateApiKey)
+    {
+        return finishSave(settings, _provider.saveProvisioning(settings, updateApiUrl, updateApiKey));
+    }
 
-        const auto serr = _provider.save(settings);
-
+    bool SettingsManager::finishSave(const Settings &settings, StateResult serr)
+    {
         if (serr != iotsmartsys::core::common::StateResult::Ok)
         {
             _stats.nvs_save_fail++;
             _stats.last_err = serr;
+            if (_logger)
+            {
+                _logger->error("SettingsManager", "Settings persistence failed. rc=%d.", static_cast<int>(serr));
+            }
             return false;
         }
+        _current.applyChanges(settings);
+        _has_current = true;
         _stats.last_err = iotsmartsys::core::common::StateResult::Ok;
         return true;
     }

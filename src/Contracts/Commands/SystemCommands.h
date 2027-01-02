@@ -9,11 +9,13 @@ namespace iotsmartsys::core
         UNKNOWN,
         REBOOT,
         FACTORY_RESET,
-        UPDATE_FIRMWARE
+        UPDATE_FIRMWARE,
+        START_PROVISIONING
     };
 
     struct SystemCommandStrings
     {
+        static constexpr const char *START_PROVISIONING = "START_PROVISIONING";
         static constexpr const char *UNKNOWN = "UNKNOWN";
         static constexpr const char *REBOOT = "REBOOT";
         static constexpr const char *FACTORY_RESET = "FACTORY_RESET";
@@ -32,6 +34,8 @@ namespace iotsmartsys::core
                 return SystemCommandStrings::FACTORY_RESET;
             case SystemCommands::UPDATE_FIRMWARE:
                 return SystemCommandStrings::UPDATE_FIRMWARE;
+            case SystemCommands::START_PROVISIONING:
+                return SystemCommandStrings::START_PROVISIONING;
             default:
                 return SystemCommandStrings::UNKNOWN;
             }
@@ -61,6 +65,10 @@ namespace iotsmartsys::core
             else if (normalizedCommand == SystemCommandStrings::UPDATE_FIRMWARE)
             {
                 return SystemCommands::UPDATE_FIRMWARE;
+            }
+            else if (normalizedCommand == SystemCommandStrings::START_PROVISIONING)
+            {
+                return SystemCommands::START_PROVISIONING;
             }
             else
             {

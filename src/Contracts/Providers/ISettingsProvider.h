@@ -21,6 +21,13 @@ namespace iotsmartsys::core::providers
         /// @return StateResult indicando o resultado da operação.
         virtual iotsmartsys::core::common::StateResult save(const iotsmartsys::core::settings::Settings &settings) = 0;
 
+        /// @brief Persiste os campos aceitos em uma sessão de provisionamento.
+        virtual common::StateResult saveProvisioning(const settings::Settings &settings,
+                                                      bool, bool)
+        {
+            return save(settings);
+        }
+
         /// @brief Salva apenas as configurações de Wi-Fi.
         /// @param wifi Referência para o objeto WifiConfig que contém as configurações de Wi-Fi a serem salvas.
         /// @return StateResult indicando o resultado da operação.

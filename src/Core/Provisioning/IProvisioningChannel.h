@@ -20,7 +20,7 @@ namespace iotsmartsys::core::provisioning
     class IProvisioningChannel
     {
     public:
-        using ConfigCallback = std::function<void(const DeviceConfig &)>;
+        using ConfigCallback = std::function<bool(const DeviceConfig &)>;
         using StatusCallback = std::function<void(ProvisioningStatus, const char *message)>;
 
         virtual ~IProvisioningChannel() = default;
