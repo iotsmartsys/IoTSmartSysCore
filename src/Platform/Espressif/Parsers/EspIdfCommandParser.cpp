@@ -3,6 +3,7 @@
 
 #include <string>
 #include <cstring>
+#include "cJSON.h"
 
 namespace iotsmartsys::platform::espressif
 {
@@ -254,6 +255,79 @@ namespace iotsmartsys::platform::espressif
         return false;
     }
 
+    bool EspIdfCommandParser::extractRequestId(const char *json, size_t len, std::string &literal) const
+    {
+        // Validate the command and the top-level field before retaining the
+        // original string token, including Unicode escapes and empty strings.
+        const char *end = json + len;
+        const char *parsedEnd = nullptr;
+        cJSON *root = cJSON_ParseWithLengthOpts(json, len, &parsedEnd, false);
+        if (!cJSON_IsObject(root) || skipWhitespace(parsedEnd, end) != end)
+        {
+            cJSON_Delete(root);
+            return false;
+        }
+        const cJSON *field = cJSON_GetObjectItemCaseSensitive(root, "request_id");
+        const bool present = field != nullptr;
+        const bool valid = !present || cJSON_IsString(field);
+        cJSON_Delete(root);
+        if (!valid || !present)
+        {
+            return valid;
+        }
+
+        int depth = 0;
+        for (const char *p = json; p < end;)
+        {
+            if (*p == '"')
+            {
+                const char *keyStart = p;
+                std::string key;
+                p = parseJsonString(p, end, key);
+                if (!p)
+                {
+                    return false;
+                }
+                const char *keyEnd = p;
+                p = skipWhitespace(p, end);
+                if (depth == 1 && p < end && *p == ':')
+                {
+                    if (key != "request_id")
+                    {
+                        cJSON *decoded = cJSON_ParseWithLength(keyStart, keyEnd - keyStart);
+                        const char *name = cJSON_GetStringValue(decoded);
+                        const bool matches = name && std::strcmp(name, "request_id") == 0;
+                        cJSON_Delete(decoded);
+                        if (!matches)
+                        {
+                            continue;
+                        }
+                    }
+                    const char *value = skipWhitespace(p + 1, end);
+                    std::string ignored;
+                    const char *after = parseJsonString(value, end, ignored);
+                    if (!after)
+                    {
+                        return false;
+                    }
+                    literal.assign(value, after);
+                    return true;
+                }
+                continue;
+            }
+            if (*p == '{' || *p == '[')
+            {
+                ++depth;
+            }
+            else if (*p == '}' || *p == ']')
+            {
+                --depth;
+            }
+            ++p;
+        }
+        return false;
+    }
+
     iotsmartsys::core::DeviceCommand *EspIdfCommandParser::parseCommand(const char *jsonPayload, size_t payloadLen)
     {
         if (!jsonPayload || payloadLen == 0)
@@ -290,6 +364,13 @@ namespace iotsmartsys::platform::espressif
         outCmd->value = value.c_str();
         outCmd->type = okTyp ? type.c_str() : iotsmartsys::core::CommandTypeStrings::CAPABILITY_STR;
         outCmd->args = args;
+        if (outCmd->getSystemCommand() == iotsmartsys::core::SystemCommands::START_PROVISIONING &&
+            !extractRequestId(jsonPayload, payloadLen, outCmd->requestIdJson))
+        {
+            _logger.warn("Provisioning", "START_PROVISIONING rejected: invalid JSON or request_id.");
+            delete outCmd;
+            return nullptr;
+        }
 
         return outCmd;
     }

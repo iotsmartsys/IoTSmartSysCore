@@ -106,7 +106,10 @@ namespace iotsmartsys
                    arena_,
                    sizeof(arena_),
                    deviceIdentityProvider_),
-          systemCommandProcessor_(logger_),
+          systemCommandProcessor_(logger_,
+                                  [this](const core::DeviceCommand &command)
+                                  { return publishProvisioningAcceptance(command); },
+                                  [this](int packetId) { return mqttClient_->brokerAcknowledged(packetId); }),
           factoryResetButtonController_(logger_, settingsManager_, systemCommandProcessor_, hwFactory_),
           capabilityController_(logger_, commandParser_, systemCommandProcessor_),
           transportController_(logger_, settingsManager_, mqtt_),
@@ -359,8 +362,29 @@ namespace iotsmartsys
         }
     }
 
+    int SmartSysApp::publishProvisioningAcceptance(const core::DeviceCommand &command)
+    {
+        const std::string deviceId = deviceIdentityProvider_.getDeviceID();
+        const std::string topic = "device/" + deviceId + "/command/ack";
+        std::string payload = "{\"device_id\":";
+        appendJsonString(payload, deviceId.c_str());
+        payload += ",\"command\":\"START_PROVISIONING\",\"status\":\"accepted\"";
+        if (!command.requestIdJson.empty())
+        {
+            payload += ",\"request_id\":";
+            payload += command.requestIdJson;
+        }
+        payload += '}';
+        return mqttClient_->enqueueWithBrokerAck(topic.c_str(), payload);
+    }
+
     void SmartSysApp::handleTransportWork()
     {
+        if (systemCommandProcessor_.handleProvisioningRestart())
+        {
+            return;
+        }
+
         settingsManager_.handle();
 
         // Avoid overlapping TLS handshakes on constrained ESP32 heaps.

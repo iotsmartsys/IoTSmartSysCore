@@ -4,7 +4,7 @@
 
 **Classe da fonte:** Normativa
 
-**Versão:** 0.1
+**Versão:** 0.2
 
 **Estado normativo:** Em andamento [`In Progress`]
 
@@ -26,6 +26,8 @@ investigação de BLE no C6 e alterações nos firmwares consumidores.
 2. Usar `device/<device_id>/command` e o JSON vigente. Enviar
    `{"type":"SYSTEM","device_id":"<device_id>","capability_name":"","value":"START_PROVISIONING"}`.
    O parser exige `device_id`, `capability_name` e `value` como strings.
+   O publicador usa QoS 0 e `retain=false`, conforme a assinatura vigente.
+   O campo opcional `request_id` é uma string JSON no nível raiz.
 3. Registrar solicitação transitória, reiniciar pelo mecanismo seguro e
    consumir a solicitação uma vez no boot imediatamente seguinte.
 4. Usar os canais e prioridades atuais sem alterar os settings para entrar.
@@ -43,6 +45,24 @@ investigação de BLE no C6 e alterações nos firmwares consumidores.
    comandos de sistema. O prazo se aplica somente à sessão remota.
 10. Registrar recebimento, rejeição, entrada, conclusão, falha e expiração
     sem registrar credenciais.
+11. Após registrar o pedido para o próximo boot, publicar a confirmação de
+    aceitação em `device/<device_id>/command/ack`, com QoS 1 e
+    `retain=false`. Usar a identidade local, o nome do comando e
+    `status: "accepted"`. Ecoar o valor de `request_id` quando informado.
+    Omitir o campo quando ausente. O ACK indica somente a aceitação.
+
+    Exemplo de ACK:
+
+    ```json
+    {"device_id":"<device_id>","command":"START_PROVISIONING","status":"accepted","request_id":"<request_id>"}
+    ```
+
+    O ESP-MQTT deve ter oportunidade de enviar a publicação antes do
+    reinício. Aguardar o PUBACK do pacote correspondente por até dois
+    segundos, fora do callback MQTT. Em caso de falha ao enfileirar ou
+    expiração da espera, registrar o ocorrido e seguir com o reinício.
+    O aplicativo deve assinar o tópico de ACK antes de publicar o comando
+    e pode usar QoS 1 na assinatura para receber nesse nível.
 
 ## Evidências
 
@@ -53,6 +73,7 @@ investigação de BLE no C6 e alterações nos firmwares consumidores.
 | AC-03 | 3, 5, 9–10 | Solicitar nova sessão e deixar expirar. Observar retorno à operação após cinco minutos sem reaplicar o comando e sem alterar os settings. |
 | AC-04 | 2, 8, 10 | Com o dispositivo fora da assinatura, publicar a mensagem retida. Reconectar, verificar rejeição sem reinício e então limpar a mensagem retida no broker. |
 | AC-05 | 5–7, 9–10 | Revisar o caminho de falha de persistência e a arbitragem com a expiração. Confirmar ausência de sucesso, canais disponíveis para nova tentativa e manutenção dos settings anteriores. |
+| AC-06 | 2–3, 8, 10–11 | Em ESP32, assinar o tópico de ACK antes do comando. Exercitar comando com e sem `request_id` e confirmar conteúdo, QoS 1, ausência de retenção e ordem ACK/reinício. Em revisão, conferir que falha de enqueue ou ausência do PUBACK não impede o reinício e que mensagens retidas não geram ACK de aceitação. |
 
 Build canônico `pio run -e esp32_dev` e variantes pertinentes ao recorte.
 Nenhum novo artefato de teste integra a versão. Homologação física prevista,

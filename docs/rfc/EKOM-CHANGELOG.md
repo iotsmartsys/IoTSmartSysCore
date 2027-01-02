@@ -7,9 +7,10 @@ permanece preservado em `docs/rfc/EKM-CHANGELOG.md`.
 
 **Estado:** Em andamento [`In Progress`]
 
-[Especificação 0.1](../specs/MQTT-REMOTE-PROVISIONING.md) autorizada pelo Arquiteto.
-A sessão é consumida uma vez no boot e expira após cinco minutos. A confirmação
-em ESP32 físico permanece pendente.
+[Especificação 0.2](../specs/MQTT-REMOTE-PROVISIONING.md) autorizada pelo Arquiteto.
+A sessão é consumida uma vez no boot e expira após cinco minutos. A versão 0.2
+inclui confirmação de aceitação MQTT com correlação opcional e espera limitada
+pelo broker. A homologação em ESP32 físico permanece pendente.
 
 ## EKOM-CHG-0031 — Eliminação de Basic e do autorregistro HTTP
 

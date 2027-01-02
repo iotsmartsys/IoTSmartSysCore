@@ -17,6 +17,8 @@ namespace iotsmartsys::core
         std::string value;
         std::string type;
         std::vector<std::pair<std::string, std::string>> args;
+        // Validated JSON string literal. Empty means that request_id was omitted.
+        std::string requestIdJson;
 
         const CommandTypes getCommandType() const
         {

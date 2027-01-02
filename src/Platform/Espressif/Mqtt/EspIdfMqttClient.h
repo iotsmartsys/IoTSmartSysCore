@@ -3,6 +3,7 @@
 
 #include "Contracts/Mqtt/IMqttClient.h"
 #include "Contracts/Logging/ILogger.h"
+#include <atomic>
 #include <string>
 
 extern "C"
@@ -30,6 +31,10 @@ namespace iotsmartsys::platform::espressif
         bool republish(const iotsmartsys::core::TransportMessageView &msg) override;
         bool subscribe(const char *topic) override;
 
+        // Called from MQTT_EVENT_DATA. Publication is sent after the callback returns.
+        int enqueueWithBrokerAck(const char *topic, const std::string &payload);
+        bool brokerAcknowledged(int packetId) const;
+
         void setOnMessage(iotsmartsys::core::TransportOnMessageFn cb, void *user) override;
         void setOnConnected(iotsmartsys::core::TransportOnConnectedFn cb, void *user) override;
         void setOnDisconnected(iotsmartsys::core::TransportOnDisconnectedFn cb, void *user) override;
@@ -47,6 +52,7 @@ namespace iotsmartsys::platform::espressif
         iotsmartsys::core::ILogger &_logger;
         esp_mqtt_client_handle_t _client{nullptr};
         bool _connected{false};
+        std::atomic<int> _lastPublishedId{-1};
 
         iotsmartsys::core::TransportOnMessageFn _onMsg{nullptr};
         void *_onMsgUser{nullptr};

@@ -151,6 +151,7 @@ namespace iotsmartsys
                 void startRuntimeTasks();
                 bool canRegisterCapability(const char *identity);
                 void handleTransportWork();
+                int publishProvisioningAcceptance(const core::DeviceCommand &command);
                 void publishMetricsIfDue();
                 void publishMetrics(const core::settings::Settings &settings);
                 std::string buildMetricsPayload(const core::settings::Settings &settings);
@@ -168,7 +169,7 @@ namespace iotsmartsys
 
                 platform::espressif::EspIdfCommandParser commandParser_;
 
-                std::unique_ptr<iotsmartsys::core::IMqttClient> mqttClient_;
+                std::unique_ptr<platform::espressif::EspIdfMqttClient> mqttClient_;
 
                 iotsmartsys::core::settings::Settings settings_;
                 app::MqttService<12, 16, 256> mqtt_;

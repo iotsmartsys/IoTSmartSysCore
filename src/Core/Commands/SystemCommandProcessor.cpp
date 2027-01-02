@@ -2,6 +2,7 @@
 #include "Arduino.h"
 #include "Config/BuildConfig.h"
 #include "esp_attr.h"
+#include <utility>
 
 #include "esp_wifi.h"
 #include "esp_system.h"
@@ -29,9 +30,40 @@ namespace iotsmartsys::core
 #endif
     }
 
-    SystemCommandProcessor::SystemCommandProcessor(ILogger &logger)
-        : _logger(logger)
+    SystemCommandProcessor::SystemCommandProcessor(ILogger &logger, PublishAcceptance publish,
+                                                   AcceptanceDelivered delivered)
+        : _logger(logger), _publishAcceptance(std::move(publish)),
+          _acceptanceDelivered(std::move(delivered))
     {
+    }
+
+    bool SystemCommandProcessor::handleProvisioningRestart()
+    {
+        constexpr uint32_t kAcceptanceWaitMs = 2000;
+        if (!_provisioningRestartPending.load(std::memory_order_acquire))
+        {
+            return false;
+        }
+
+        if (_acceptancePacketId <= 0)
+        {
+            _logger.warn("Provisioning", "Acceptance could not be queued. Continuing with restart.");
+        }
+        else if (_acceptanceDelivered && _acceptanceDelivered(_acceptancePacketId))
+        {
+            _logger.info("Provisioning", "Broker acknowledged acceptance. Continuing with restart.");
+        }
+        else if (millis() - _acceptanceStartedAtMs < kAcceptanceWaitMs)
+        {
+            return true;
+        }
+        else
+        {
+            _logger.warn("Provisioning", "Wait for acceptance PUBACK expired. Continuing with restart.");
+        }
+
+        restartSafely();
+        return true;
     }
 
     bool SystemCommandProcessor::process(const DeviceCommand &command)
@@ -59,9 +91,15 @@ namespace iotsmartsys::core
 #if IOTSMARTSYS_HAS_PROVISIONING_CHANNEL
             if (!_provisioningRequested.test_and_set())
             {
-                _logger.info("Provisioning", "START_PROVISIONING received. Restarting into a single provisioning session.");
+                _logger.info("Provisioning", "START_PROVISIONING accepted for the next boot.");
                 provisioningRequest = kProvisioningRequest;
-                restartSafely();
+                _acceptanceStartedAtMs = millis();
+                _acceptancePacketId = _publishAcceptance ? _publishAcceptance(command) : -1;
+                if (_acceptancePacketId > 0)
+                {
+                    _logger.info("Provisioning", "Acceptance queued with QoS 1.");
+                }
+                _provisioningRestartPending.store(true, std::memory_order_release);
             }
             return true;
 #else

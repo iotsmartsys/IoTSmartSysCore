@@ -227,6 +227,22 @@ namespace iotsmartsys::platform::espressif
         return msg_id >= 0;
     }
 
+    int EspIdfMqttClient::enqueueWithBrokerAck(const char *topic, const std::string &payload)
+    {
+        if (!_client)
+        {
+            return -1;
+        }
+        _lastPublishedId.store(-1);
+        return esp_mqtt_client_enqueue(_client, topic, payload.data(),
+                                       static_cast<int>(payload.size()), 1, 0, true);
+    }
+
+    bool EspIdfMqttClient::brokerAcknowledged(int packetId) const
+    {
+        return packetId > 0 && _lastPublishedId.load() == packetId;
+    }
+
     bool EspIdfMqttClient::republish(const iotsmartsys::core::TransportMessageView &msg)
     {
         if (!_client)
@@ -324,6 +340,9 @@ namespace iotsmartsys::platform::espressif
             {
                 _logger.error("MQTT", "MQTT_EVENT_ERROR without error_handle");
             }
+            break;
+        case MQTT_EVENT_PUBLISHED:
+            _lastPublishedId.store(event->msg_id);
             break;
         case MQTT_EVENT_DATA:
         {
